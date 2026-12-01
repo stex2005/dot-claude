@@ -108,6 +108,13 @@ git branch --merged <default>
 | A PR exists and is `OPEN` | **UNMERGED** → offered separately, see Step 5 |
 | No PR **and** not an ancestor | **UNMERGED** → offered separately, see Step 5 |
 
+A PR may have merged into a **feature branch** (a stack's base such as `feature/<x>`), not the
+default. It still counts as MERGED. Use the PR's `baseRefName` (add it to the `--json` fields)
+wherever this command would use `<default>`: ancestry, "behind" counts and the report. Feature
+branches like that are protected while they have open PRs on them; never offer them.
+`git branch -vv` showing `[origin/<branch>: gone]` after the prune is a quick hint that a PR
+merged and GitHub deleted the branch.
+
 Sibling PRs are often merged seconds apart. A PR that reads `OPEN` while its remote branch is
 already gone is likely mid-merge: re-query it before calling it UNMERGED.
 
@@ -177,6 +184,10 @@ git rev-list --count origin/<branch>..<branch>     # local commits not on origin
 
 Either non-empty → **block**.
 
+One exception: an untracked **symlink that resolves outside the worktree** (a shared data folder such
+as `uploads -> <main checkout>/uploads`) holds no work. List it, don't block on it. On removal,
+`rm` the link itself (never its target) and then `git worktree remove` without `--force`.
+
 ### 4.3 Unresolved review threads — NEEDS FOLLOW-UP
 
 Query the PR's review threads for `isResolved: false`:
@@ -232,13 +243,38 @@ For CLEAN rows, and for UNMERGED rows the user later confirms.
 | Stashes | `git stash list` | see below |
 | Worktree dependents | see below | — |
 
+**Work-item folders.** Worktrees are often grouped per work item (`.worktrees/<item>/<repo>`),
+including ones with no branch to match: e.g. a detached checkout of another repo pinned for an
+overlay. Every worktree in that folder belongs to the work item; list them all (`git -C <dir>
+rev-parse --git-common-dir` names the owning repo), and `rmdir` the folder once it is empty.
+
 **Worktree dependents.** Things outside git that point into a worktree and break once it is gone:
 - catkin overlays whose `src/` symlinks resolve into it (`~/ros_overlays/*/src/*`, `readlink -f`);
-- running processes whose cwd, args or overlay live there (`/proc/<pid>/cwd`, `ps -o args`),
-  e.g. a sim stack on its own `ROS_MASTER_URI` port plus its debugger app;
+- running processes whose cwd, args or environment point there or at such an overlay
+  (`/proc/<pid>/cwd`, `/proc/<pid>/cmdline`, and `ROS_WS` / `ROS_PACKAGE_PATH` /
+  `ROS_MASTER_URI` in `/proc/<pid>/environ`), e.g. a sim stack plus its debugger app;
 - the logs those processes wrote (e.g. `~/ros_overlays/logs/*<port>*`).
+
+Classify each process before reporting it, and say which it is:
+- **Live stack**: its master is up, and the node is registered there with this pid
+  (`ROS_MASTER_URI=<uri> rosnode info <name>` shows `Pid: <pid>`).
+- **Orphan**: its parent is `systemd --user` or init, and it isn't registered with the master now on
+  that port (no node, a different pid, or a master started after the process). Orphans are leftovers,
+  usually from test runs, and nothing uses them. Don't describe them as "a stack on port N": that
+  sends the user looking for someone else's stack.
+
 Offer each as its own artifact type. Stop the processes (by their own master port only, never
-another stack's) before removing the worktree or overlay.
+another stack's; orphans by pid only) before removing the worktree or overlay. rospy nodes often
+ignore SIGTERM: send SIGINT, wait about 5 s, then SIGKILL anything left, and confirm they're gone.
+
+When a dependent must survive (a live stack the user wants to keep), offer **detaching** the
+worktree instead of removing it: `git -C <wt> switch --detach origin/<base>`. That frees the
+branch for deletion and keeps the files the stack runs on.
+
+**Backup branches.** Local `backup/<slug>-*` branches made before rebases belong to the work item.
+They're never on the remote and are unmerged by nature (pre-rebase copies), so they go to the ⚠
+prompt with each one's commit count and date. `backup/*` tags are separate; list them, but don't
+mix them into branch output.
 
 **Plan and spec attribution.** Search `docs/superpowers/plans/*.md` and
 `docs/superpowers/specs/*.md` in each repo of the work item. A file is a candidate if **any** of:
@@ -294,7 +330,11 @@ covers.
   `--all`), then unmerged last.
 - **UNMERGED candidates never share a question with CLEAN ones.** They get their own question,
   each label prefixed `⚠`, each description stating what would be lost (commit count, unpushed
-  count, open PR number). Only unmerged branches that passed both hard blocks appear here, and
+  count, open PR number). If you think a branch is **superseded** (its work merged later under
+  other names), put the evidence in the description: the files or symbols that carry it on the
+  base now. After a squash merge or a rename, ancestry and commit-subject matching both miss, so
+  check content (`git show origin/<base>:<file> | grep <symbol>`). With no evidence, don't call it
+  superseded. Only unmerged branches that passed both hard blocks appear here, and
   never the current HEAD — an unmerged branch you are standing on is work in progress.
 - NEEDS-FOLLOW-UP rows are never offered. They appear in the report only.
 
