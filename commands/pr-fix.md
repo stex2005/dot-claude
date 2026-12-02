@@ -24,13 +24,13 @@ After a `/pr-review`, work through its findings one by one. Analyze each finding
    [2/7] SHOULD · world_scanner.py:2443
    Analysis: <does it hold, when it happens, what it does, in two or three sentences>
    Proposed fix: <the change, naming the function or line>
-   Test: <the test to add or run>
+   Test: <the existing tests to run; a new test only if essential, with why>
    Alternatives: <only if one behaves differently>
    Recommendation: fix now, follow-up or drop
    ```
 
 3. **Fix, on a go-ahead only.** Stay inside the finding: no drive-by cleanups, even in the same function.
-4. **Test.** For a behaviour change, write the test first and watch it fail. Run the narrowest tests that cover the change, plus the repo's linter on changed files. Follow the repo's rules on what is safe to run, for example on a live ROS master. Comments, constants and other changes with no behaviour effect need only the linter.
+4. **Test.** Don't add tests unless essential: a new test is for new core logic or a regression the existing tests can't catch, never for coverage of pass-through wiring. When one is essential, say why in the proposal, write it first and watch it fail. Adapting an existing test or stub to the change is fine. Run the narrowest existing tests that cover the change, plus the repo's linter on changed files. Follow the repo's rules on what is safe to run, for example on a live ROS master. Comments, constants and other changes with no behaviour effect need only the linter.
 5. **Report, then propose the next.** Give the result in a few lines, and put the next finding's proposal in the same message, so each finding costs one stop:
 
    ```
@@ -40,6 +40,8 @@ After a `/pr-review`, work through its findings one by one. Analyze each finding
    ```
 
 If the tests fail and the cause isn't the fix, stop and ask.
+
+A finding that only asks for a test is recommended as `skip` unless the test is essential by the rule above.
 
 A finding that isn't a code change, such as opening a PR, merge order or confirming something with another team, is listed as `needs you`. Don't act on it, and move on to the next proposal in the same turn.
 
