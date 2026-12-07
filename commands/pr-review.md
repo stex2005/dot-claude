@@ -43,11 +43,14 @@ Before diving into the code, verify:
 - **Code Style**: Magic numbers/strings extracted? Dead or commented-out code removed?
 - **Type Safety**: Are parameters and return types annotated (in typed/type-hinted languages)?
 
-### Testing & Coverage
+### Testing
 
-- Does the PR include tests? Is new code covered?
-- Do tests cover edge cases and error scenarios?
-- Are tests testing behavior rather than implementation details?
+A PR carries only essential tests: new core logic, or a regression the existing tests can't catch. Tests written while developing or debugging are fine, but they stay out of the PR.
+
+- Is the new core logic, or the fixed regression, covered by a test that fails without the change?
+- Do the PR's tests test behavior rather than implementation details?
+- Are there tests that aren't essential, for example coverage of pass-through wiring, duplicates of existing coverage, or development scaffolding? Flag them for removal.
+- Don't ask for tests for coverage's sake. A finding that only asks for a test is a MAY, unless the test is essential.
 
 ### Architecture & Structure
 

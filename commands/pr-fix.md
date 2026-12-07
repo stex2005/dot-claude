@@ -30,7 +30,7 @@ After a `/pr-review`, work through its findings one by one. Analyze each finding
    ```
 
 3. **Fix, on a go-ahead only.** Stay inside the finding: no drive-by cleanups, even in the same function.
-4. **Test.** Don't add tests unless essential: a new test is for new core logic or a regression the existing tests can't catch, never for coverage of pass-through wiring. When one is essential, say why in the proposal, write it first and watch it fail. Adapting an existing test or stub to the change is fine. Run the narrowest existing tests that cover the change, plus the repo's linter on changed files. Follow the repo's rules on what is safe to run, for example on a live ROS master. Comments, constants and other changes with no behaviour effect need only the linter.
+4. **Test.** Only essential tests go into the PR: a new test is for new core logic or a regression the existing tests can't catch, never for coverage of pass-through wiring. When one is essential, say why in the proposal, write it first and watch it fail. Tests for development or diagnosis are allowed, but write them in the scratchpad, not in the repo, and never leave them in the working tree. Adapting an existing test or stub to the change is fine. Run the narrowest existing tests that cover the change, plus the repo's linter on changed files. Follow the repo's rules on what is safe to run, for example on a live ROS master. Comments, constants and other changes with no behaviour effect need only the linter.
 5. **Report, then propose the next.** Give the result in a few lines, and put the next finding's proposal in the same message, so each finding costs one stop:
 
    ```
@@ -60,4 +60,4 @@ After each proposal, the user may say:
 
 Never commit or push unless asked. Fixes stay in the working tree, so the user can review them together; `/commit` is the usual next step.
 
-End with a table of every finding and its outcome (fixed, skipped, follow-up, needs you), what wasn't tested, and anything a fix changed that an existing PR comment or description still claims.
+End with a table of every finding and its outcome (fixed, skipped, follow-up, needs you), the tests the fixes added to the PR and why each is essential, what wasn't tested, and anything a fix changed that an existing PR comment or description still claims.
