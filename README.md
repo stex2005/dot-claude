@@ -49,6 +49,7 @@ pulling changes to either file.
 | `/pr-review` | Comprehensive code review of a GitHub PR (`ask` to decide severity and how to fix each MUST/SHOULD/MAY interactively) |
 | `/pr-comment` | Turn `/pr-review` findings into short, human-like, actionable PR comments — drafted one at a time, posted on your go-ahead |
 | `/pr-fix` | Fix `/pr-review` findings one at a time — analyze and propose each fix, change the code on your go-ahead, then test and move on |
+| `/pr-merge` | Merge a PR and its sibling-repo PRs — finds the set, stacked parents and rebases (incl. `--onto` after a squash), order by dependency, checks CI/tests/reviews/overlaps, previews, merges on your go-ahead, then cleans up |
 | `/address-pr-comments` | Review and address PR comments with user approval per comment |
 | `/handle-pr-comment` | Reply to a specific PR comment, implement or explain rejection |
 | `/commit` | Lint, format, and commit changes on the current branch |
