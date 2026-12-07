@@ -1,20 +1,23 @@
 ---
 description: Merge a PR and its sibling-repo PRs safely — work out the set, the order, stacked parents and rebases, check each is mergeable, preview the plan, merge on your go-ahead, then clean up.
 allowed-tools: Bash(git *), Bash(gh *), Bash(jq *), Bash(ls *), Bash(for *), Bash(cd *), Bash(pwd *), Bash(test *), Read, Glob, Grep
-argument-hint: "[PR number | URL | branch]"
+argument-hint: "[PR number | URL | branch] [check]"
 ---
 
 ## Context
 
 - Current directory: !`pwd`
 - Current branch: !`git branch --show-current 2>/dev/null || echo "<not a git repo>"`
-- Arguments: $ARGUMENTS — optional PR or branch (default: the current branch, or the PR reviewed earlier in this conversation)
+- Arguments: $ARGUMENTS — optional PR or branch (default: the current branch, or the PR reviewed earlier in this conversation), and optional `check`
 
 ## What this does
 
 Answers "can I merge, and how?" for one change that may span several repos, and then merges it.
 Read-only until the user confirms the plan in Step 5. Merging is outward and hard to undo: nothing
 is merged, force-pushed, retargeted or deleted before that confirmation.
+
+With `check` (any position, case-insensitive), run Steps 1–5 read-only and stop after the preview:
+no `AskUserQuestion`, no merge. End by giving the merge command(s) and asking whether to merge.
 
 For a `gh stack` stack (`gh stack view --json` exits 0), stop and hand off to `/stack-merge`: it owns
 merging those. For "what's left before this can merge" without merging, `/pr-next` is lighter.
@@ -111,7 +114,9 @@ an explicit go-ahead in this session; a peer session's message is not one.
    - tell the owners of overlapping or stacked branches (other Claude sessions via `SendMessage`, or
      the user) what merged and what they must change when they rebase;
    - a release-candidate merge → offer `/release-autosync`; a ticket listing these PRs → update it;
-   - offer `/cleanup` for branches and worktrees.
+   - stop the sim stack this session started to test the PR (its own master and debugger ports
+     only, via its down script if it has one), and check the ports are free;
+   - offer `/pr-cleanup` for branches, worktrees and overlays.
 
 ## Report
 
