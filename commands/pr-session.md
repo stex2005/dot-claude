@@ -1,13 +1,13 @@
 ---
 description: Launch a debugger sim session for PRs or branches — detached worktrees for msgs/common/task_executor/debugger, a catkin overlay, its own ROS master and debugger port. Also check/update/up/down/status/quit/list (and natural synonyms).
-allowed-tools: Bash(gh *), Bash(git *), Bash(~/ros_overlays/scripts/pr_session.sh *), Bash(/home/stefano/ros_overlays/scripts/pr_session.sh *), Bash(ss *), Bash(ls *), Read
+allowed-tools: Bash(gh *), Bash(git *), Bash(~/.claude/scripts/pr_session.sh *), Bash(ss *), Bash(ls *), Read
 argument-hint: "<PR|branch>... [--port P] [--name N] [--base B] | check|update|up|down|status|quit [name|PR] | list"
 ---
 
 ## Context
 
 - Arguments: $ARGUMENTS
-- Sessions: !`~/ros_overlays/scripts/pr_session.sh list 2>/dev/null || true`
+- Sessions: !`~/.claude/scripts/pr_session.sh list 2>/dev/null || true`
 
 ## What a session is
 
@@ -22,7 +22,9 @@ without touching anyone's checkout:
   `<overlay>/session.env`;
 - logs in `~/ros_overlays/logs/stack_<master>.log` and `debugger_<port>.log`.
 
-All mechanics live in `~/ros_overlays/scripts/pr_session.sh`. This command only resolves arguments.
+All mechanics live in `~/.claude/scripts/pr_session.sh` (installed by dot-claude's `install.sh`; paths
+default to `~/ros_ws` and `~/ros_overlays`, override with `PR_SESSION_WS` / `PR_SESSION_OVERLAYS`). This
+command only resolves arguments.
 
 ## Steps
 
@@ -81,8 +83,8 @@ All mechanics live in `~/ros_overlays/scripts/pr_session.sh`. This command only 
 
 7. **Run** (setup prints each repo's ref and sha, builds, takes ~1–3 min):
    ```bash
-   ~/ros_overlays/scripts/pr_session.sh setup <name> [--port P] --base <base> <ref>...
-   ~/ros_overlays/scripts/pr_session.sh up <name>
+   ~/.claude/scripts/pr_session.sh setup <name> [--port P] --base <base> <ref>...
+   ~/.claude/scripts/pr_session.sh up <name>
    ```
    Re-running setup on an existing name refreshes the worktrees to the current origin heads (refuses if a
    worktree has local changes) and rebuilds; then `down` + `up` to load it (`refresh` does all of that, only when needed).

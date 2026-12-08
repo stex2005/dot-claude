@@ -12,7 +12,7 @@ cd ~/.dot-claude
 ./install.sh
 ```
 
-This copies commands to `~/.claude/commands/`, and the two canonical
+This copies commands to `~/.claude/commands/`, helper scripts to `~/.claude/scripts/`, and the two canonical
 stacked-PR reference docs to `~/.claude/docs/`. The `stack-*` commands cite
 `~/.claude/docs/stacked-pr-workflow.md` and
 `~/.claude/docs/gh-stack-json-reference.md` by absolute path at runtime, so both
@@ -51,7 +51,7 @@ pulling changes to either file.
 | `/pr-fix` | Fix `/pr-review` findings one at a time — analyze and propose each fix, change the code on your go-ahead, then test and move on |
 | `/pr-merge` | Merge a PR and its sibling-repo PRs — finds the set, stacked parents and rebases (incl. `--onto` after a squash), order by dependency, checks CI/tests/reviews/overlaps, previews, merges on your go-ahead, then cleans up |
 | `/pr-cleanup` | `/cleanup` for one merged PR and its sibling-repo PRs — worktrees, branches, temporary CI branches, plans/specs, dependents and session leftovers, verified before removal |
-| `/pr-session` | Debugger sim session for PRs or branches — detached worktrees, catkin overlay, own ROS master and debugger port (`~/ros_overlays/scripts/pr_session.sh`). `check` / `update` / `up` / `down` / `status` / `quit` / `list`, with natural synonyms |
+| `/pr-session` | Debugger sim session for PRs or branches — detached worktrees, catkin overlay, own ROS master and debugger port (`scripts/pr_session.sh`, installed to `~/.claude/scripts/`). `check` / `update` / `up` / `down` / `status` / `quit` / `list`, with natural synonyms |
 | `/address-pr-comments` | Review and address PR comments with user approval per comment |
 | `/handle-pr-comment` | Reply to a specific PR comment, implement or explain rejection |
 | `/commit` | Lint, format, and commit changes on the current branch |
