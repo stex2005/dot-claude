@@ -39,7 +39,7 @@ release line, `stack-*` for `gh stack` stacks.
 | Command | Description |
 |---|---|
 | `/pr-review` | Comprehensive code review of a PR (`ask` to decide severity/fix per finding) |
-| `/pr-review-fix` | Fix `/pr-review` findings one at a time, on your go-ahead, then test |
+| `/pr-fix` | Fix `/pr-review` findings one at a time, on your go-ahead, then test |
 | `/pr-review-post` | Post `/pr-review` findings as short, human-like PR comments, on your go-ahead |
 
 ### Git
