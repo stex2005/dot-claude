@@ -75,7 +75,7 @@ up() {
   listening $PORT && die "debugger port $PORT is taken by another process"
   cd $SRC && nohup setsid bash -c "source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1; exec roslaunch -p $MASTER unloading_robot_debugger debugger_backend.launch use_rviz:=false contoro_config:=/var/lib/contoro/config/config.yaml $HW" > $LOGS/stack_$MASTER.log 2>&1 < /dev/null & disown
   for i in $(seq 1 60); do ROS_MASTER_URI=http://localhost:$MASTER timeout 3 rosservice list 2>/dev/null | grep -q get_swing_to_conveyor_plan_service && { echo "nodes up (master $MASTER)"; break; }; sleep 3; done
-  cd $O/src/unloading_robot_debugger && nohup setsid bash -c "source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 PORT=$PORT ROS_WS=$O; exec python3 app.py" > $LOGS/debugger_$PORT.log 2>&1 < /dev/null & disown
+  cd $O/src/unloading_robot_debugger && nohup setsid bash -c "source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 PORT=$PORT ROS_WS=$O DEBUGGER_STACK_LOG=$LOGS/stack_$MASTER.log; exec python3 app.py" > $LOGS/debugger_$PORT.log 2>&1 < /dev/null & disown
   for i in $(seq 1 30); do curl -s -o /dev/null -w "%{http_code}" http://localhost:$PORT/ | grep -q 200 && { echo "debugger up: http://localhost:$PORT"; return; }; sleep 2; done
   die "debugger did not answer on $PORT, see $LOGS/debugger_$PORT.log"
 }
@@ -117,7 +117,7 @@ quit() {
   for repo in "${REPOS[@]}"; do [ -d $WT/$repo ] && git -C $SRC/$repo worktree remove $WT/$repo; done
   rmdir $WT 2>/dev/null || true
   rm -rf -- "$O"
-  rm -f -- $LOGS/stack_$MASTER.log $LOGS/debugger_$PORT.log $LOGS/build_$NAME.log
+  rm -f -- $LOGS/stack_$MASTER.log $LOGS/stack_$MASTER.restarts.log $LOGS/debugger_$PORT.log $LOGS/build_$NAME.log
   echo "$NAME removed (worktrees, overlay, logs)"
 }
 
