@@ -1,6 +1,6 @@
 ---
 description: Clean up after one merged PR and its sibling-repo PRs — worktrees, local and remote branches, temporary CI branches, backups, plans/specs, overlays, processes and session leftovers — verified, then removed on your go-ahead.
-allowed-tools: Bash(git *), Bash(gh *), Bash(jq *), Bash(ls *), Bash(rm *), Bash(rmdir *), Bash(pwd), Bash(for *), Bash(readlink *), Bash(ps *), Bash(pgrep *), Bash(du *), Read, Glob, Grep, AskUserQuestion
+allowed-tools: Bash(git *), Bash(gh *), Bash(jq *), Bash(ls *), Bash(rm *), Bash(rmdir *), Bash(rosnode *), Bash(kill *), Bash(~/.claude/scripts/pr_session.sh *), Bash(pwd), Bash(for *), Bash(readlink *), Bash(ps *), Bash(pgrep *), Bash(du *), Read, Glob, Grep, AskUserQuestion
 argument-hint: "[PR number | URL | branch] [--dry-run]"
 ---
 

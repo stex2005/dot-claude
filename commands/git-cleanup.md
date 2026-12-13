@@ -1,6 +1,6 @@
 ---
 description: Clean up finished branches — current repo and branch plus matching sibling-repo branches, verified, then an interactive pick of worktrees, branches, remotes, stashes, plans and specs to delete.
-allowed-tools: Bash(git *), Bash(gh *), Bash(ls *), Bash(rm *), Bash(pwd), Bash(for *), Bash(readlink *), Bash(ps *), Bash(pgrep *), Read, Glob, Grep, AskUserQuestion
+allowed-tools: Bash(git *), Bash(gh *), Bash(ls *), Bash(rm *), Bash(rmdir *), Bash(rosnode *), Bash(kill *), Bash(~/.claude/scripts/pr_session.sh *), Bash(pwd), Bash(for *), Bash(readlink *), Bash(ps *), Bash(pgrep *), Read, Glob, Grep, AskUserQuestion
 ---
 
 ## Context
@@ -172,11 +172,15 @@ SIGTERM: SIGINT, wait ~5 s, SIGKILL the rest, confirm gone. If a dependent must 
 stack to keep), offer **detaching** instead: `git -C <wt> switch --detach origin/<base>` frees the
 branch and keeps the files.
 
+**Session leftovers**: `/pr-sim` sessions whose refs include the branch or PR
+(`~/.claude/scripts/pr_session.sh list`, `REF_<repo>` in `<overlay>/session.env`) → remove with
+`pr_session.sh quit <name>` (stops its stack, removes worktrees, overlay and logs), not by hand.
+
 **Backup branches**: local `backup/<slug>-*` (pre-rebase copies) belong to the item. Never on the
 remote, unmerged by nature → ⚠ prompt with each one's commit count and date. `backup/*` tags: list
 them separately from branches.
 
-**Plans/specs**: in `docs/superpowers/{plans,specs}/*.md` of each repo, a file is a candidate if its
+**Plans/specs/handoffs**: in `docs/superpowers/{plans,specs,handoffs}/*.md` of each repo and the workspace root, a file is a candidate if its
 content names the branch, its filename slug overlaps the branch slug, or it mentions the merged PR
 number. Propose deletion only if also **done** (every checkbox `[x]`, or explicitly DONE); otherwise
 report and keep.
