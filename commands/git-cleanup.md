@@ -13,9 +13,11 @@ allowed-tools: Bash(git *), Bash(gh *), Bash(ls *), Bash(rm *), Bash(rmdir *), B
 
 ## Invocation forms
 
-`/git-cleanup [<branch>] [--all] [--repo <name>]... [--dry-run]`: anchor on `<branch>` (default: the
+`/git-cleanup [<branch>] [--all] [--repo <name|path>]... [--dry-run]`: anchor on `<branch>` (default: the
 current branch) plus its sibling-repo matches; `--all` sweeps every candidate in the current repo and
-siblings; `--repo` restricts the scan (repeatable); `--dry-run` reports only, never prompts or
+siblings; `--repo` restricts the scan (repeatable) — a name matches a sibling, a path (`~/dot-claude`,
+or any argument that resolves to a git repo outside the siblings) targets that repo alone, with no
+sibling scan; `--dry-run` reports only, never prompts or
 mutates, and overrides everything else.
 
 ## Your task
@@ -29,7 +31,9 @@ selects. Nothing is removed for a branch that fails a hard block, whatever the u
 
 ## Step 1: Anchor on the current repo and branch
 
-1. Current repo: `git rev-parse --show-toplevel`. If none but the cwd's children are repos (a
+1. Current repo: a `--repo <path>` (or a bare argument that is a repo path or the name of a repo
+   under `~`, e.g. `dot-claude` → `~/dot-claude`) wins: run every step there, `git -C <path>`, with
+   no sibling scan. Else `git rev-parse --show-toplevel`. If none but the cwd's children are repos (a
    workspace root such as `~/ros_ws/src`), treat them as the sibling set and anchor on the repo(s)
    holding the named branch. Otherwise tell the user and stop.
 2. Anchor branch: an explicit `<branch>` wins, else `git branch --show-current`. Resolve an argument
