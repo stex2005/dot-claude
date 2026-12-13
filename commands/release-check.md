@@ -185,17 +185,16 @@ VERDICT: NOT READY — n blockers across m repos.
 
 ## The release command family
 
-Run in this order; each assumes the previous one succeeded. `/release-autosync` is the exception —
+Run in this order; each assumes the previous one succeeded. `/release-backmerge` is the exception —
 it is re-runnable and optional, any time the RC is open.
 
 | Command | Does |
 |---------|------|
 | `/release-cut` | Cut `release-candidate/vX.Y.Z` branches + the `vX.Y.Zrc` sw config |
-| `/release-autosync` | Merge the RC back into `develop` (re-runnable; never deletes the RC) |
+| `/release-backmerge` | Merge the RC back into `develop` (re-runnable; never deletes the RC) |
 | `/release-check` | Read-only readiness audit of the RC — BLOCKERS / WARNINGS / READY |
-| `/release-dispatch` | Merge → tag + GitHub Release → `duckctl sw save` → verify the build |
+| `/release-ship` | Merge → tag + GitHub Release → `duckctl sw save` → verify the build |
 | `/release-notes` | The operator Release Notes page + one child page per version (vX.Y.0, each patch); `sync` refreshes them (after every hotfix) and links PRs into the SRT feature tickets |
-| `/release-blob` | Per-author feature blobs, for standup/Jira |
 
 **Two names, always distinct:** the product-repo git **branch** is `release-candidate/vX.Y.Z`
 (identical in every repo — cross-repo CI triggers on it, never rename it); the `duckctl sw`

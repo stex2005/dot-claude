@@ -33,7 +33,7 @@ sweep with `check_only=true` and writes nothing. The command is **re-runnable** 
 every batch of RC fixes.
 
 **This command never touches `main`, tags, or the manifest.** It is independent of
-`/release-dispatch` and can run before, between, or after `/release-check`.
+`/release-ship` and can run before, between, or after `/release-check`.
 
 ## Workspace detection
 
@@ -161,11 +161,11 @@ The merge workflow does not simply fail. It pushes a sync branch
 
 - **NEVER delete the release-candidate branch.** `delete_source_branch` is hardcoded `false` and
   there is no flag to change it. The RC branch is still needed by `/release-check`,
-  `/release-dispatch` (merge to `main`, then tags), and the `vX.Y.Zrc` manifest config, which
+  `/release-ship` (merge to `main`, then tags), and the `vX.Y.Zrc` manifest config, which
   pins every repo to it. Deleting it after a develop sync breaks the release. RC cleanup is a
   post-release step and belongs to no command in this family.
 - **Merging RC → `develop` is not merging RC → `main`.** This command never touches `main`, never
-  tags, and never writes the manifest. It does not advance the release; `/release-dispatch` does.
+  tags, and never writes the manifest. It does not advance the release; `/release-ship` does.
 - **Skip no-ops, don't dispatch them.** A repo whose `compare/develop...RC` shows zero changed
   files needs nothing; dispatching anyway adds an empty merge commit and noise to the release
   notes.
@@ -184,17 +184,16 @@ The merge workflow does not simply fail. It pushes a sync branch
 
 ## The release command family
 
-Run in this order; each assumes the previous one succeeded. `/release-autosync` is the exception —
+Run in this order; each assumes the previous one succeeded. `/release-backmerge` is the exception —
 it is re-runnable and optional, any time the RC is open.
 
 | Command | Does |
 |---------|------|
 | `/release-cut` | Cut `release-candidate/vX.Y.Z` branches + the `vX.Y.Zrc` sw config |
-| `/release-autosync` | Merge the RC back into `develop` (re-runnable; never deletes the RC) |
+| `/release-backmerge` | Merge the RC back into `develop` (re-runnable; never deletes the RC) |
 | `/release-check` | Read-only readiness audit of the RC — BLOCKERS / WARNINGS / READY |
-| `/release-dispatch` | Merge → tag + GitHub Release → `duckctl sw save` → verify the build |
+| `/release-ship` | Merge → tag + GitHub Release → `duckctl sw save` → verify the build |
 | `/release-notes` | The operator Release Notes page + one child page per version (vX.Y.0, each patch); `sync` refreshes them (after every hotfix) and links PRs into the SRT feature tickets |
-| `/release-blob` | Per-author feature blobs, for standup/Jira |
 
 **Two names, always distinct:** the product-repo git **branch** is `release-candidate/vX.Y.Z`
 (identical in every repo — cross-repo CI triggers on it, never rename it); the `duckctl sw`

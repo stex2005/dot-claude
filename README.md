@@ -1,6 +1,6 @@
 # dot-claude
 
-Custom [Claude Code](https://claude.com/claude-code) slash commands for development workflows — stacked PRs, code review, issue management, planning, and more.
+Custom [Claude Code](https://claude.com/claude-code) slash commands for the unloader development workflow — PRs, review, git, releases and stacks.
 
 Based on [tomzx/dot-claude](https://github.com/tomzx/dot-claude).
 
@@ -21,72 +21,53 @@ pulling changes to either file.
 
 ## Commands
 
-### Stack workflow
+Names are `<area>-<verb>`: `pr-*` for one PR, `git-*` for local repo work, `release-*` for the
+release line, `stack-*` for `gh stack` stacks.
+
+### PR lifecycle
 | Command | Description |
 |---|---|
-| `/stack-commit` | Classify changes against the plan, commit to the correct step branch, auto-advance |
-| `/stack-create-pr` | Create PRs for all steps or a single step across repos, with cross-references and stack/cross-repo tables. Retarget after merges |
-| `/stack-create-diagram` | Visualize the PR stack as a draw.io matrix diagram (supports forks) |
-| `/stack-create-summary` | Generate or update a text summary of the stack — goals, repos, changes, status, risks, and features |
-| `/stack-status` | Dashboard of step branches, PRs, and plan status per repo |
-| `/stack-rebase` | Rebase the full chain of step branches when the base moves |
-| `/stack-checkout` | Check out a specific step branch across all repos |
+| `/pr-create` | Lint, format, and open a PR for the current branch |
+| `/pr-checkout` | Check out a PR/branch in the main `ros_ws` checkouts across sibling repos, freeing it from worktrees |
+| `/pr-sim` | Debugger sim session for PRs or branches — detached worktrees, catkin overlay, own ROS master and port (`scripts/pr_session.sh`). `check` / `update` / `up` / `down` / `status` / `quit` / `list` |
+| `/pr-next` | What's left on the PR you're on, in order, then hands off the next step |
+| `/pr-reply` | Answer reviewers' comments on your PR — fix or explain, one at a time, on your go-ahead |
+| `/pr-merge` | Merge a PR and its sibling-repo PRs — order, stacked parents, rebases, checks, preview, then clean up (`check` = read-only) |
+| `/pr-cleanup` | Clean up after one merged PR and its siblings — worktrees, branches, CI branches, plans, overlays |
 
-### Planning
+### Reviewing others' PRs
 | Command | Description |
 |---|---|
-| `/start-plan` | Break work into numbered phases before starting |
-| `/save-plan` | Persist the current plan to disk |
-| `/resume-plan` | Pick up where you left off on a saved plan |
-| `/prune-plans` | Analyze and clean up stale plans |
+| `/pr-review` | Comprehensive code review of a PR (`ask` to decide severity/fix per finding) |
+| `/pr-review-fix` | Fix `/pr-review` findings one at a time, on your go-ahead, then test |
+| `/pr-review-post` | Post `/pr-review` findings as short, human-like PR comments, on your go-ahead |
 
-### Code review & PRs
+### Git
 | Command | Description |
 |---|---|
-| `/pr-next` | What's left on the PR you're on — commit/push, rebase, CI, threads, draft, reviewers, PR body, release ticket — in order, then hands off the next step |
-| `/release-next` | What to work on next across the release plan — ranks SRT release tickets, your PRs and review requests against the cut date and your priority order |
-| `/pr-create` | Lint, format, and create a pull request for the current branch (`/create-pr` kept as an alias) |
-| `/pr-review` | Comprehensive code review of a GitHub PR (`ask` to decide severity and how to fix each MUST/SHOULD/MAY interactively) |
-| `/pr-comment` | Turn `/pr-review` findings into short, human-like, actionable PR comments — drafted one at a time, posted on your go-ahead |
-| `/pr-fix` | Fix `/pr-review` findings one at a time — analyze and propose each fix, change the code on your go-ahead, then test and move on |
-| `/pr-merge` | Merge a PR and its sibling-repo PRs — finds the set, stacked parents and rebases (incl. `--onto` after a squash), order by dependency, checks CI/tests/reviews/overlaps, previews, merges on your go-ahead, then cleans up |
-| `/pr-cleanup` | `/cleanup` for one merged PR and its sibling-repo PRs — worktrees, branches, temporary CI branches, plans/specs, dependents and session leftovers, verified before removal |
-| `/pr-session` | Debugger sim session for PRs or branches — detached worktrees, catkin overlay, own ROS master and debugger port (`scripts/pr_session.sh`, installed to `~/.claude/scripts/`). `check` / `update` / `up` / `down` / `status` / `quit` / `list`, with natural synonyms |
-| `/address-pr-comments` | Review and address PR comments with user approval per comment |
-| `/handle-pr-comment` | Reply to a specific PR comment, implement or explain rejection |
-| `/commit` | Lint, format, and commit changes on the current branch |
-| `/rebase` | Rebase current feature branch on default branch and push |
+| `/git-commit` | Lint, format, commit across workspace repos; `push` to push after committing |
+| `/git-rebase` | Rebase on the PR's base (or a given one, e.g. `hybrid-ert`) and push with lease |
+| `/git-cleanup` | Sweep finished branches across sibling repos — worktrees, branches, remotes, stashes, plans |
+| `/issue-create` | Create a GitHub issue with background, acceptance criteria, and time budget |
 
-### Issues
+### Release line
 | Command | Description |
 |---|---|
-| `/create-issue` | Create a GitHub issue with background, acceptance criteria, and time budget |
-| `/prepare-issue` | Analyze an issue, assess info sufficiency, create implementation plan |
-| `/handle-issue-comment` | Reply to an issue comment using codebase context |
-| `/label-issue` | Auto-label an issue based on its description |
+| `/release-cut` | Cut `release-candidate/vX.Y.Z` branches + the matching duckctl sw config |
+| `/release-backmerge` | Merge the RC back into `develop` (re-runnable; never deletes the RC) |
+| `/release-check` | Read-only readiness audit of the RC |
+| `/release-ship` | Merge RC → main, tag, save the sw version, verify the image build (dry run first) |
+| `/release-notes` | Confluence release notes for a release line, plus one page per version |
+| `/release-scope` (skill) | Manage a release's features on the Jira SRT board; link PRs into tickets |
 
-### Documentation & specs
+### Stacks (`gh stack`)
 | Command | Description |
 |---|---|
-| `/directory-to-spec` | Convert a directory's code into specification files |
-| `/spec-review` | Review a spec for ambiguities, inconsistencies, missing info |
-| `/divio-documentation` | Generate docs following the Divio/Diataxis system |
-| `/create-diagram` | Create a draw.io XML diagram from code or description |
+| `/stack-sync` | `gh stack sync` every repo's stack — retarget, rebase, push, prune after a merge |
+| `/stack-merge` | Merge a stack up to a chosen step across repos, with preview and confirmation |
 
-### Testing
-| Command | Description |
-|---|---|
-| `/run-tests` | Run the task-executor pytest suite locally — sources the common `.env`, pulls the S3 `boxes.json` fixture. Optional arg: test path, `-k <pattern>`, `e2e`, or `cov` |
-
-### Maintenance
-| Command | Description |
-|---|---|
-| `/cleanup` | Clean up after finished branches — anchors on the current repo and branch, pulls in matching branches in sibling repos, verifies no follow-up is owed, then offers an interactive selection of worktrees, branches, remotes, stashes, plans and specs to delete |
-
-### Skills
-| Skill | Description |
-|---|---|
-| `/release-scope` | Manage an upcoming release's features on the Jira SRT board (one epic per release) — `list`, `add`, `update`, `remove`, `prioritize` (ranked list → Jira priorities), `sync` (link PRs into tickets); every write is previewed first |
+Start, add and submit stacks with `gh stack init` / `add` / `submit` directly — see
+`docs/stacked-pr-workflow.md`.
 
 ## License
 

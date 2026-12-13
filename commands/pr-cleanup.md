@@ -12,12 +12,12 @@ argument-hint: "[PR number | URL | branch] [--dry-run]"
 
 ## What this does
 
-`/cleanup` scoped to **one PR's work item**: the PR, its same-branch PRs in sibling repos, and
+`/git-cleanup` scoped to **one PR's work item**: the PR, its same-branch PRs in sibling repos, and
 everything they left behind. Nothing else in the workspace is scanned or offered. For sweeping every
-finished branch, use `/cleanup --all`.
+finished branch, use `/git-cleanup --all`.
 
-The checks, artifact discovery, execution order and rules are `/cleanup`'s
-(`~/.claude/commands/cleanup.md`): read it and apply the sections named below exactly. This file
+The checks, artifact discovery, execution order and rules are `/git-cleanup`'s
+(`~/.claude/commands/git-cleanup.md`): read it and apply the sections named below exactly. This file
 only says how the scope is chosen and what extra a PR leaves behind.
 
 ## Step 1 — Pick the PR
@@ -39,18 +39,18 @@ Resolve it to its **head branch** and repo: `gh pr view <pr> --json number,headR
   PR bodies name outside the workspace (e.g. cloud-platform, with its worktree under `~/worktrees/`).
 - **Stacked parents/children:** a sibling whose base is this branch, or this PR's base being another
   PR's branch. Report them; they are separate work items and are not cleaned here.
-- Report scanned repos with no match, as `/cleanup` Step 2 requires.
+- Report scanned repos with no match, as `/git-cleanup` Step 2 requires.
 
 ## Step 3 — Classify and verify
 
-Apply `/cleanup`'s **Step 3** (classification, using each PR's `baseRefName`, which may be a
+Apply `/git-cleanup`'s **Step 3** (classification, using each PR's `baseRefName`, which may be a
 `feature/*` trunk) and **Step 4** (4.1–4.4 and the verdicts) to every repo of the work item.
 An **open** sibling PR (e.g. a cloud PR still in review) makes that row UNMERGED: report it, never
 offer it, and leave its worktree.
 
 ## Step 4 — Discover artifacts
 
-Everything in `/cleanup`'s **Step 5** (worktrees and work-item folders, local and remote branches,
+Everything in `/git-cleanup`'s **Step 5** (worktrees and work-item folders, local and remote branches,
 plans/specs/handoffs, stashes, worktree dependents, session leftovers, backup branches), limited to
 this work item. Also look for what merging the PR left behind:
 
@@ -63,25 +63,25 @@ this work item. Also look for what merging the PR left behind:
 
 ## Step 5 — Report, select, execute
 
-- Report as `/cleanup` **Step 6** does, one block for this work item, with the "not offered" rows
+- Report as `/git-cleanup` **Step 6** does, one block for this work item, with the "not offered" rows
   (open sibling PRs, stacked parents/children) and why.
 - `--dry-run` stops here.
-- Select as in `/cleanup` **Step 7**: usually a single work item, so a single-select ("Clean up
+- Select as in `/git-cleanup` **Step 7**: usually a single work item, so a single-select ("Clean up
   <branch> (<repos>, <counts>)" vs "Report only"), then the artifact types present (worktrees, local
   branches, remote branches, temporary CI branches, plans/specs, session leftovers). Stashes and
   unmerged rows keep their own confirmations.
-- Execute in `/cleanup` **Step 8**'s order. Temporary CI branches go with the remote branches.
+- Execute in `/git-cleanup` **Step 8**'s order. Temporary CI branches go with the remote branches.
   Update the memory note last, if the user agreed.
 
 ## Step 6 — Summary
 
-`/cleanup` **Step 9**'s three lists. Under follow-ups, also list what stays open for this PR: open
+`/git-cleanup` **Step 9**'s three lists. Under follow-ups, also list what stays open for this PR: open
 sibling PRs, owed robot tests or release notes from the PR body, and owners of stacked or
 overlapping branches still to be told.
 
 ## Rules
 
-All of `/cleanup`'s **Rules**, plus:
+All of `/git-cleanup`'s **Rules**, plus:
 - Only this PR's work item. Anything else found on the way is mentioned, never offered.
 - A branch some other session owns (another stack branch, a parent PR) is never touched, even if
   it looks finished.

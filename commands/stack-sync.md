@@ -24,8 +24,7 @@ Resolve `MODE`, `WS`, `MANIFEST`, and the `repos()` helper exactly as described 
 read, and — for branches `--prune` deletes — written, only when `MODE=multi`. In single-repo
 mode there is no manifest to prune; Step 5 below does not apply.
 
-**This command owns retargeting after merge.** `/stack-create-pr` deliberately has no
-`retarget` mode (per `~/.claude/docs/stacked-pr-workflow.md#workflow`): once a PR merges, its
+**This command owns retargeting after merge.** Once a PR merges, its
 sibling above it is left pointing at a stale base until `gh stack sync` retargets,
 rebases, and prunes it — that happens here, in one call per repo, not as a separate
 manual step.
@@ -34,7 +33,7 @@ manual step.
 
 ### Step 0: Resolve repo filter (multi-repo mode only)
 
-Same convention as `/stack-create-pr`'s and `/stack-status`'s Step 0: if `$ARGUMENTS` is
+If `$ARGUMENTS` is
 non-empty, resolve it against `repos()` — exact match first, then substring match against
 subdirectory names. If it resolves, restrict this run to that one repo. If nothing
 matches, report the available repos (from `repos()`) and stop.
@@ -70,8 +69,7 @@ after_head=$(git branch --show-current)
 ```
 
 `rc_check == 2` means "no stack in this repo" — record it and move on, not an error, per
-the exit-code contract in `~/.claude/docs/stacked-pr-workflow.md#exit-codes` (same rule
-`/stack-status` and `/stack-checkout` use). `rc_check == 6` means that repo's current
+the exit-code contract in `~/.claude/docs/stacked-pr-workflow.md#exit-codes`. `rc_check == 6` means that repo's current
 branch belongs to several stacks, so `gh stack` cannot tell which one to sync — record it
 with the message above and move on, also not an error, and never fall through to `gh stack
 sync` on the strength of "it wasn't a 2". Capture `$out`
@@ -228,8 +226,7 @@ branch that would be pruned, your checkout is moved to the first active branch i
 stack, or the trunk if all are merged." So a repo can come out of this command on a
 different branch than it went in on — and if every branch merged, on **trunk**, where
 `.currentBranch` is no longer one of `.branches` (the measured case in
-`~/.claude/docs/gh-stack-json-reference.md`, which `/stack-status` and `/stack-commit`
-handle explicitly). Compare `$before_head` with `$after_head` (both from Step 1) and
+`~/.claude/docs/gh-stack-json-reference.md`). Compare `$before_head` with `$after_head` (both from Step 1) and
 **say so in the summary** when they differ, e.g. `repo-alpha: checkout moved
 08-31-layer_one → main (branch was pruned)` — never leave the user to discover it.
 

@@ -90,7 +90,7 @@ command only resolves arguments.
    worktree has local changes) and rebuilds; then `down` + `up` to load it (`refresh` does all of that, only when needed).
 
 8. **Report**: debugger URL, master port, the repo → ref → sha table, how to stop
-   (`/pr-session down <name>`), and how to remove it when done (`/pr-session quit <name>`; `/pr-cleanup`
+   (`/pr-sim down <name>`), and how to remove it when done (`/pr-sim quit <name>`; `/pr-cleanup`
    also removes it with the rest of a merged PR's leftovers).
 
 ## Rules

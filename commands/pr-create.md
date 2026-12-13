@@ -144,7 +144,7 @@ Print a summary:
 - NEVER use destructive git commands.
 - Always let the user review and edit PR titles and descriptions before submitting.
 - Keep PR descriptions concise — the reviewer's time is limited.
-- If there are uncommitted changes, ask whether to commit first (suggest `/commit`).
+- If there are uncommitted changes, ask whether to commit first (suggest `/git-commit`).
 - If a branch has no commits ahead of its base, skip that repo and inform the user.
 - Use `org/repo#number` format for cross-repo references so GitHub renders clickable links.
 - In multi-repo mode, the cross-repo table should only appear when ≥2 repos actually participate. A lone PR gets no cross-repo section.

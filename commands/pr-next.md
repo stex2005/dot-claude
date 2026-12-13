@@ -14,14 +14,12 @@ argument-hint: "[branch]"
 
 Answers "what's left on this PR?" for the work you're in the middle of. It looks only at the
 current branch's PR — across every repo that has the same branch — and lists the remaining steps
-to get it merged, in order. Read-only until you pick a step. For choosing *which* work to do next
-across the release, use `/release-next`.
+to get it merged, in order. Read-only until you pick a step.
 
 ## Step 1 — Find the PR(s)
 
 1. Branch = the argument, else the current branch. On a protected branch (`develop`, `main`,
-   `master`, `release-candidate/*`) or detached HEAD → say there's no PR in progress, suggest
-   `/release-next`, and stop.
+   `master`, `release-candidate/*`) or detached HEAD → say there's no PR in progress and stop.
 2. Repos = the current repo plus every sibling (`../*/.git`) that has a local or `origin/` branch with
    the same name.
 3. Per repo: `gh pr list --head <branch> --state all --json number,state,isDraft,url,title,body,baseRefName`.
@@ -33,11 +31,11 @@ Go through these in order; each failed check becomes a step.
 
 | # | Check | How | Step it yields |
 |---|---|---|---|
-| 1 | Uncommitted changes | `git status --porcelain` | commit → `/commit` |
+| 1 | Uncommitted changes | `git status --porcelain` | commit → `/git-commit` |
 | 2 | Unpushed commits | `git log @{u}..` | push |
-| 3 | Behind base / conflicts | `mergeable`, `git rev-list --count HEAD..origin/<base>` | `/rebase` |
+| 3 | Behind base / conflicts | `mergeable`, `git rev-list --count HEAD..origin/<base>` | `/git-rebase` |
 | 4 | CI | `statusCheckRollup` — failing check names + link | fix the named check |
-| 5 | Unresolved review threads / changes requested | graphql `reviewThreads { isResolved }`, `reviewDecision` | `/address-pr-comments <N>` |
+| 5 | Unresolved review threads / changes requested | graphql `reviewThreads { isResolved }`, `reviewDecision` | `/pr-reply <N>` |
 | 6 | Draft | `isDraft` | mark ready (`gh pr ready`) — only when 1–5 are clear |
 | 7 | No reviewers | `reviewRequests` empty and no reviews | request review |
 | 8 | PR body stale | title/summary vs the commits since the body was written | update the body |
@@ -51,7 +49,7 @@ is not a step — report it as "waiting on <who>".
 
 ```
 feat/stefano/grasp-debug — debugger#177, TE#966 (SRT-293)
-Next: commit scene-api.js and push 1+3 commits                → /commit, then push
+Next: commit scene-api.js and push 1+3 commits                → /git-commit, then push
 Then:
   2. request reviewers on #177 and #966 (none yet)
   3. add #177/#966 to SRT-293's Pull requests                   → /release-scope sync
@@ -64,12 +62,12 @@ claim traces to command output; cite PR numbers, failing check names, `file:line
 ## Step 4 — Hand off
 
 Ask with `AskUserQuestion`: do the next step / pick another step / none. On a pick, run the matching
-command (`/commit`, `/rebase`, `/address-pr-comments N`, `/pr-create`, `/release-scope …`). Pushing,
+command (`/git-commit`, `/git-rebase`, `/pr-reply N`, `/pr-create`, `/release-scope …`). Pushing,
 `gh pr ready` and requesting reviewers are outward actions — confirm the exact command first.
 
 ## Rules
 
-- Only this PR. Don't rank other work — that's `/release-next`.
+- Only this PR. Don't rank other work.
 - Read-only until the user picks a step.
 - Another session may be working on the same branch: if the working tree changes while you check,
   say so and re-check before acting.

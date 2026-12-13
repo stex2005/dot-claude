@@ -40,7 +40,7 @@ For each PR, classify its base:
 | Base | Meaning | What merging needs |
 |---|---|---|
 | `develop` / `main` | trunk | nothing extra |
-| `release-candidate/*` | release | title has the `[vX.Y]` prefix; after merge, develop gets it via `/release-autosync` — don't merge it into develop separately |
+| `release-candidate/*` | release | title has the `[vX.Y]` prefix; after merge, develop gets it via `/release-backmerge` — don't merge it into develop separately |
 | `feature/*` | long-lived feature trunk | test workflows may not run for this base (Step 3) |
 | another PR's head branch | **stacked on a parent PR** | the parent merges first (Step 4) |
 
@@ -53,7 +53,7 @@ base: a sibling left on the trunk makes CI build the wrong set.
 | # | Check | How | Blocks? |
 |---|---|---|---|
 | 1 | Open, not draft | `state`, `isDraft` | yes |
-| 2 | Up to date, no conflicts | `mergeable`, `mergeStateStatus`, `git rev-list --count HEAD..origin/<base>`, `git merge-tree --write-tree HEAD origin/<base>` | yes: `/rebase` |
+| 2 | Up to date, no conflicts | `mergeable`, `mergeStateStatus`, `git rev-list --count HEAD..origin/<base>`, `git merge-tree --write-tree HEAD origin/<base>` | yes: `/git-rebase` |
 | 3 | CI green on the current head | `statusCheckRollup`; checks still running → wait | yes |
 | 4 | Tests actually ran | read the repo's `.github/workflows/*` `pull_request.branches`: if the base isn't listed (often `feature/*` or a parent PR branch), only lint ran. Say what local runs cover it, or offer a manual `workflow_dispatch` (needs the user's OK, and same-named dependency branches) | ask |
 | 5 | Review | `reviewDecision`, required reviews (`mergeStateStatus` BLOCKED), unresolved threads (graphql `reviewThreads { isResolved }`) | yes if required |
@@ -113,7 +113,7 @@ an explicit go-ahead in this session; a peer session's message is not one.
      `git merge-base --is-ancestor <temp> origin/<base>`);
    - tell the owners of overlapping or stacked branches (other Claude sessions via `SendMessage`, or
      the user) what merged and what they must change when they rebase;
-   - a release-candidate merge → offer `/release-autosync`; a ticket listing these PRs → update it;
+   - a release-candidate merge → offer `/release-backmerge`; a ticket listing these PRs → update it;
    - stop the sim stack this session started to test the PR (its own master and debugger ports
      only, via its down script if it has one), and check the ports are free;
    - offer `/pr-cleanup` for branches, worktrees and overlays.

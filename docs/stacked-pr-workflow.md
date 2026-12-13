@@ -36,25 +36,25 @@ retargets the next PR to trunk and it becomes the new review target.
 ### Starting a new stack
 
 ```
-/stack-start <plan-or-name>
+gh stack init                   # per repo; then write the workspace manifest
 ```
 
 ### Adding a step
 
 ```
-/stack-commit            # classifies changes, runs gh stack add -Am per repo
+gh stack add -Am "<msg>"        # new step; a plain git commit extends the current one
 ```
 
 ### Opening PRs
 
 ```
-/stack-create-pr         # gh stack submit --auto --open per repo
+gh stack submit --auto --open   # per repo; add the cross-repo reference blocks by hand
 ```
 
 ### After a PR merges
 
 ```
-/stack-rebase            # gh stack sync: retargets, rebases, prunes
+/stack-sync              # gh stack sync: retargets, rebases, prunes
 ```
 
 ### Merging
@@ -103,7 +103,7 @@ gh-stack v0.1.0:
 
 | Code | Meaning | What a command must do |
 |---|---|---|
-| `0` | Success. Note that `gh stack sync` can exit `0` having done nothing (see `/stack-rebase`'s divergence path) — never treat `0` alone as proof of work. | Continue, but verify state where the command says to. |
+| `0` | Success. Note that `gh stack sync` can exit `0` having done nothing (see `/stack-sync`'s divergence path) — never treat `0` alone as proof of work. | Continue, but verify state where the command says to. |
 | `2` | Not in a stack / stack not found. | Skip that repo and report "no stack" — **not** an error. |
 | `3` | Rebase conflict (`gh stack sync`, `gh stack rebase`). All branches are restored to their pre-sync state. | Stop that repo, print the output verbatim, hand off `gh stack rebase` to the user; never auto-resolve. |
 | `6` | The current branch belongs to **multiple stacks** — emitted by `gh stack view --json` when run from trunk in a repo that has more than one stack. Measured message: `✗ branch "main" belongs to multiple stacks; checkout a non-trunk branch first`. | Report it with its own specific message (see below) and skip that repo — **not** a generic "real failure, stop". |
@@ -117,7 +117,7 @@ which one you mean. Check out a non-trunk branch belonging to the intended
 stack (gh stack checkout <stack-number>) and re-run.
 ```
 
-Exit 6 is easy to reach by accident: re-running `/stack-start` from trunk
+Exit 6 is easy to reach by accident: re-running `gh stack init` from trunk
 initializes a **second** stack in that repo without warning, and the fork-branch
 guidance under [Migration](#migration) recommends one stack per fork branch.
 
@@ -262,14 +262,5 @@ in the same one.
 
 | Command | What it does |
 |---|---|
-| `/stack-start` | Initializes a new stack: runs `gh stack init` per participating repo and writes the manifest skeleton |
-| `/stack-commit` | Classifies uncommitted changes against the plan and commits to the correct step — `gh stack add -Am` for a new step, a plain `git commit` to extend the current one |
-| `/stack-create-pr` | Opens chained PRs per repo via `gh stack submit --auto --open`, then writes cross-repo reference blocks into each PR body |
-| `/stack-rebase` | Runs `gh stack sync` per repo: retargets, rebases, and prunes after a merge |
-| `/stack-status` | Dashboard of step branches, grouped by logical step and joined against the manifest, across all repos |
-| `/stack-checkout` | Checks out the branch for a given step (or `top`/`bottom`/`up`/`down`) in each participating repo |
+| `/stack-sync` | Runs `gh stack sync` per repo: retargets, rebases, and prunes after a merge |
 | `/stack-merge` | Merges up to a given step via `gh stack merge` per repo, with a preview and confirmation before acting |
-| `/stack-modify` | Hands off to the `gh stack modify` TUI, then reconciles renamed and dropped branches into the manifest |
-| `/stack-create-summary` | Generates or updates a text summary of the stack — goals, repos, changes, status, risks per step |
-| `/stack-create-diagram` | Renders a diagram of the PR stack across repos, including PR numbers and merge state |
-| `/stack-port` | Ports a stack of branches onto a different base branch by cherry-picking, with cross-base API mismatch checks |

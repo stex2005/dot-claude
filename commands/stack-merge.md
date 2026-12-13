@@ -43,7 +43,7 @@ so a cached number would go stale immediately.
 ### Step 0: Parse the target step argument
 
 `$ARGUMENTS` is **required**, unlike most other stack commands. Match it against
-`^step([0-9]+)$` or a bare `^[0-9]+$` — the same pattern `/stack-create-pr` uses in its
+`^step([0-9]+)$` or a bare `^[0-9]+$` —
 Step 0 for step mode. If it matches, `N` is that number. If `$ARGUMENTS` is empty or
 doesn't match, report usage (`/stack-merge step<N>`) and stop — there is no default step
 to merge up to, and guessing one is not acceptable for a destructive command.
@@ -54,7 +54,7 @@ to merge up to, and guessing one is not acceptable for a destructive command.
 
 ```bash
 if [ ! -f "$MANIFEST" ]; then
-  echo "No manifest at $MANIFEST — cannot resolve step membership. Run /stack-status first."
+  echo "No manifest at $MANIFEST — cannot resolve step membership. Initialize it per ~/.claude/docs/stacked-pr-workflow.md first."
   exit 1
 fi
 ```
@@ -72,8 +72,7 @@ back empty and the command confidently reports that no repo participates in the 
 Here that class of bug would silently shrink a destructive command's merge set.
 
 Every repo from `repos()` that is **not** in `$repos_for_step` is not participating in
-step `N` — leave it untouched (same convention `/stack-checkout` uses for a repo absent
-from a step) and list it in the preview (Step 4) as "not part of step N — left
+step `N` — leave it untouched and list it in the preview (Step 4) as "not part of step N — left
 untouched," not as a failure.
 
 **Single-repo mode:** there is no manifest; resolve the branch positionally, the same
@@ -204,8 +203,7 @@ documented behavior, and the command is built around it.
 
 **Before any `gh stack merge` call, show the user exactly what will merge and wait for
 explicit confirmation.** This gate is not optional and has no flag to skip it, in any
-mode — at least as strong a requirement as `/stack-create-pr`'s equivalent gate, and
-stronger in one respect: because this action merges code, require the user to type the
+mode — because this action merges code, require the user to type the
 literal word `yes` (not `y`/Enter) to proceed. Anything else — `n`, empty input, or
 anything ambiguous — is a decline. **Do not proceed on ambiguity.**
 
@@ -283,8 +281,7 @@ before proceeding to Step 5.** On anything else, report that nothing was merged 
 **`<title>`** is the step title, read with the **title-of-step-n** snippet from
 `~/.claude/docs/stacked-pr-workflow.md#manifest-reads`.
 In **single-repo mode there is no manifest and therefore no title source** — render the
-line as `About to merge up to step N:` with no parenthetical, exactly as `/stack-status`
-handles missing titles in single-repo mode. Never invent one, and never print a literal
+line as `About to merge up to step N:` with no parenthetical. Never invent one, and never print a literal
 `<title>`.
 
 ### Step 5: Merge
@@ -368,7 +365,7 @@ workflow, so it must never be reported as success.
 If any row is `failed` or `queued`: state plainly that this is a **partial** result —
 name which repos merged and which didn't, and for `failed` rows include `$out`. For
 `queued` rows, say the PR is in the base branch's merge queue and not yet actually
-merged — re-run `/stack-status` or check the PR later to confirm.
+merged — check the PR later to confirm.
 
 Also restate, from Steps 1 and 2: repos not part of step N (untouched), and repos skipped
 for having no stack, an ambiguous stack, or no PR yet.
@@ -435,7 +432,7 @@ Checkouts moved: <repo → branch, for each no-number repo | none>
 Result: <"fully merged" | "OVER-MERGED — see above" | "PARTIAL — see table above">
 Manifest: <"steps 1–<n_effective> marked merged" | "not updated — see above" | "not applicable (single-repo mode)">
 
-Next: once a repo's bottom PR has merged, run /stack-rebase there to retarget the next
+Next: once a repo's bottom PR has merged, run /stack-sync there to retarget the next
 PR onto trunk and prune the merged branch locally — this command does not do that itself.
 ```
 
@@ -460,8 +457,7 @@ PR onto trunk and prune the merged branch locally — this command does not do t
   repo that participates in it, using the contiguous-prefix check in Step 7 — never
   write the blanket "up to n" flag on the strength of this run's Step 5 outcomes alone.
 - Every unmeasurable claim about `gh stack merge`'s behavior (all-or-nothing scope, merge
-  queue handling) is documented rather than locally measured — say so, per the discipline
-  `/stack-create-pr` and `/stack-rebase` established. Attribute each to the right source:
+  queue handling) is documented rather than locally measured — say so, as `/stack-sync` does. Attribute each to the right source:
   `gh stack merge --help` for the all-or-nothing wording, the merge-queue fallback, and
   the argument precedence; the github/gh-stack README for the merge-queue method/grouping
   details; this command itself for the cross-repo (non-)atomicity inference.

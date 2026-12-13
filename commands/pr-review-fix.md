@@ -58,6 +58,6 @@ After each proposal, the user may say:
 
 ## Finish
 
-Never commit or push unless asked. Fixes stay in the working tree, so the user can review them together; `/commit` is the usual next step.
+Never commit or push unless asked. Fixes stay in the working tree, so the user can review them together; `/git-commit` is the usual next step.
 
 End with a table of every finding and its outcome (fixed, skipped, follow-up, needs you), the tests the fixes added to the PR and why each is essential, what wasn't tested, and anything a fix changed that an existing PR comment or description still claims.

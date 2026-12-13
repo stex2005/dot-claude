@@ -68,8 +68,7 @@ against a real stack with open PRs before relying on the exact key names.
 - `gh stack add -Am` on a branch with **no commits yet** commits to that branch
   instead of creating a new layer, and warns:
   `Branch <x> has no prior commits — adding your commit here instead of
-  creating a new branch`. `/stack-commit` must expect this on the first commit
-  after `/stack-start`.
+  creating a new branch`. Expect this on the first commit after `gh stack init`.
 - `.currentBranch` is **not always present in `.branches`.** With trunk checked
   out, `gh stack view --json` reports `"currentBranch": "main"` while `.branches`
   holds only the stack's layer branches. Any command that derives a step number
@@ -87,7 +86,7 @@ Measured here. The contract commands are written against is restated in
 | Code | Command(s) | Meaning |
 |---|---|---|
 | `2` | `gh stack view`, and the rest | Not in a stack / stack not found. |
-| `3` | `gh stack sync`, `gh stack rebase` | Rebase conflict. `sync` restores every branch to its pre-sync state first; `rebase` leaves the repo mid-rebase for interactive resolution. Load-bearing for `/stack-rebase`'s Step 2. |
+| `3` | `gh stack sync`, `gh stack rebase` | Rebase conflict. `sync` restores every branch to its pre-sync state first; `rebase` leaves the repo mid-rebase for interactive resolution. Load-bearing for `/stack-sync`'s Step 2. |
 | `6` | `gh stack view --json` | The current branch belongs to more than one stack, so there is no single stack to report. |
 
 Exit 6 reproduction, in a local fixture with no remote — `gh stack init --base
