@@ -15,10 +15,12 @@ set -euo pipefail
 # Paths: PR_SESSION_WS (catkin workspace with the repos in src/), PR_SESSION_OVERLAYS (overlays, logs).
 WS=${PR_SESSION_WS:-$HOME/ros_ws}; SRC=$WS/src; OV=${PR_SESSION_OVERLAYS:-$HOME/ros_overlays}; LOGS=$OV/logs
 REPOS=(unloading_robot_msgs unloading_robot_common unloading_robot_task_executor unloading_robot_debugger)
-# Own worktree per session too (at <base>), but not built (blacklisted): the robot model.
+# Own worktree per session too (at <base>): the robot model. Only its description packages are
+# built, so rospack resolves them from the session and not from the main checkout.
 EXTRA=(kuka_experimental)
+KUKA_BUILD=(kr_70_r2100 kr_70_r2100_moveit_config)
 HW="mobile_base_major_rev:=${HW_BASE_MAJOR:-E} mobile_base_minor_rev:=${HW_BASE_MINOR:-2} gripper_major_rev:=${HW_GRIPPER_MAJOR:-E} gripper_minor_rev:=${HW_GRIPPER_MINOR:-2} camera_mount_major_rev:=${HW_CAMERA_MAJOR:-E} camera_mount_minor_rev:=${HW_CAMERA_MINOR:-2} conveyor_major_rev:=${HW_CONVEYOR_MAJOR:-D} conveyor_minor_rev:=${HW_CONVEYOR_MINOR:-5}"
-KUKA_BLACKLIST="kr_70_r2100 kr_70_r2100_moveit_config kuka_eki_hw_interface kuka_experimental kuka_kr10_support kuka_kr120_support kuka_kr150_support kuka_kr16_support kuka_kr210_support kuka_kr3_support kuka_kr5_support kuka_kr6_support kuka_lbr_iiwa_support kuka_msgs kuka_kss_hw_interface kuka_resources kuka_rsi_hw_interface kuka_rsi_simulator"
+KUKA_BLACKLIST="kuka_eki_hw_interface kuka_experimental kuka_kr10_support kuka_kr120_support kuka_kr150_support kuka_kr16_support kuka_kr210_support kuka_kr3_support kuka_kr5_support kuka_kr6_support kuka_lbr_iiwa_support kuka_msgs kuka_kss_hw_interface kuka_resources kuka_rsi_hw_interface kuka_rsi_simulator"
 
 die() { echo "error: $*" >&2; exit 1; }
 full_repo() { case $1 in te|task_executor) echo unloading_robot_task_executor;; common) echo unloading_robot_common;;
@@ -61,11 +63,10 @@ setup() {
     printf '  %-32s %-40s %s\n' $repo "${want[$repo]:+origin/}${want[$repo]:-origin/$ref (base)}" "${sha:0:8}"
   done
   ln -sfn $WS/log $O/log
-  if [ ! -d $O/.catkin_tools ]; then
-    (cd $O && catkin init >/dev/null && catkin config --extend $WS/devel --blacklist $KUKA_BLACKLIST >/dev/null)
-  fi
+  [ -d $O/.catkin_tools ] || (cd $O && catkin init >/dev/null && catkin config --extend $WS/devel >/dev/null)
+  (cd $O && catkin config --blacklist $KUKA_BLACKLIST >/dev/null)  # older overlays skipped the description too
   echo "building overlay $O ..."
-  (cd $O && catkin build --no-status --summarize "${REPOS[@]}" > $LOGS/build_$name.log 2>&1) || die "build failed, see $LOGS/build_$name.log"
+  (cd $O && catkin build --no-status --summarize "${REPOS[@]}" "${KUKA_BUILD[@]}" > $LOGS/build_$name.log 2>&1) || die "build failed, see $LOGS/build_$name.log"
   printf 'NAME=%s\nPORT=%s\nMASTER=%s\nBASE=%s\nREFS="%s"\n%s' "$name" "$port" "$master" "$base" "${refs[*]}" "$resolved" > $O/session.env
   echo "session '$name' ready: master $master, debugger http://localhost:$port  (start: pr_session.sh up $name)"
 }
