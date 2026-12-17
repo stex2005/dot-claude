@@ -15,6 +15,8 @@ set -euo pipefail
 # Paths: PR_SESSION_WS (catkin workspace with the repos in src/), PR_SESSION_OVERLAYS (overlays, logs).
 WS=${PR_SESSION_WS:-$HOME/ros_ws}; SRC=$WS/src; OV=${PR_SESSION_OVERLAYS:-$HOME/ros_overlays}; LOGS=$OV/logs
 REPOS=(unloading_robot_msgs unloading_robot_common unloading_robot_task_executor unloading_robot_debugger)
+# Own worktree per session too (at <base>), but not built (blacklisted): the robot model.
+EXTRA=(kuka_experimental)
 HW="mobile_base_major_rev:=${HW_BASE_MAJOR:-E} mobile_base_minor_rev:=${HW_BASE_MINOR:-2} gripper_major_rev:=${HW_GRIPPER_MAJOR:-E} gripper_minor_rev:=${HW_GRIPPER_MINOR:-2} camera_mount_major_rev:=${HW_CAMERA_MAJOR:-E} camera_mount_minor_rev:=${HW_CAMERA_MINOR:-2} conveyor_major_rev:=${HW_CONVEYOR_MAJOR:-D} conveyor_minor_rev:=${HW_CONVEYOR_MINOR:-5}"
 KUKA_BLACKLIST="kr_70_r2100 kr_70_r2100_moveit_config kuka_eki_hw_interface kuka_experimental kuka_kr10_support kuka_kr120_support kuka_kr150_support kuka_kr16_support kuka_kr210_support kuka_kr3_support kuka_kr5_support kuka_kr6_support kuka_lbr_iiwa_support kuka_msgs kuka_kss_hw_interface kuka_resources kuka_rsi_hw_interface kuka_rsi_simulator"
 
@@ -46,7 +48,7 @@ setup() {
     else for repo in "${REPOS[@]}"; do git -C $SRC/$repo ls-remote --exit-code --heads origin "$r" >/dev/null 2>&1 && want[$repo]=$r; done; fi
   done
   [ ${#want[@]} -gt 0 ] || die "none of the refs exist on origin"
-  for repo in "${REPOS[@]}"; do
+  for repo in "${REPOS[@]}" "${EXTRA[@]}"; do
     local ref=${want[$repo]:-$base}
     git -C $SRC/$repo fetch -q origin "$ref" 2>/dev/null || { [ -z "${want[$repo]:-}" ] || die "$repo: no origin/$ref"; ref=develop; git -C $SRC/$repo fetch -q origin develop; }
     local sha; sha=$(git -C $SRC/$repo rev-parse FETCH_HEAD)
@@ -58,7 +60,7 @@ setup() {
     resolved+="REF_$repo=$ref"$'\n'
     printf '  %-32s %-40s %s\n' $repo "${want[$repo]:+origin/}${want[$repo]:-origin/$ref (base)}" "${sha:0:8}"
   done
-  ln -sfn $SRC/kuka_experimental $O/src/kuka_experimental; ln -sfn $WS/log $O/log
+  ln -sfn $WS/log $O/log
   if [ ! -d $O/.catkin_tools ]; then
     (cd $O && catkin init >/dev/null && catkin config --extend $WS/devel --blacklist $KUKA_BLACKLIST >/dev/null)
   fi
@@ -73,7 +75,7 @@ up() {
   [ -n "$(mine)" ] && { echo "already running (master $MASTER)"; return; }
   listening $MASTER && die "master port $MASTER is taken by another process"
   listening $PORT && die "debugger port $PORT is taken by another process"
-  cd $SRC && nohup setsid bash -c "source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1; exec roslaunch -p $MASTER unloading_robot_debugger debugger_backend.launch use_rviz:=false contoro_config:=/var/lib/contoro/config/config.yaml $HW" > $LOGS/stack_$MASTER.log 2>&1 < /dev/null & disown
+  cd $SRC && nohup setsid bash -c "source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 ROS_WS=$O; exec roslaunch -p $MASTER unloading_robot_debugger debugger_backend.launch use_rviz:=false contoro_config:=/var/lib/contoro/config/config.yaml $HW" > $LOGS/stack_$MASTER.log 2>&1 < /dev/null & disown
   for i in $(seq 1 60); do ROS_MASTER_URI=http://localhost:$MASTER timeout 3 rosservice list 2>/dev/null | grep -q get_swing_to_conveyor_plan_service && { echo "nodes up (master $MASTER)"; break; }; sleep 3; done
   cd $O/src/unloading_robot_debugger && nohup setsid bash -c "source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 PORT=$PORT ROS_WS=$O DEBUGGER_STACK_LOG=$LOGS/stack_$MASTER.log; exec python3 app.py" > $LOGS/debugger_$PORT.log 2>&1 < /dev/null & disown
   for i in $(seq 1 30); do curl -s -o /dev/null -w "%{http_code}" http://localhost:$PORT/ | grep -q 200 && { echo "debugger up: http://localhost:$PORT"; return; }; sleep 2; done
@@ -90,7 +92,7 @@ down() {
 refresh() {
   local dry=0; [ "$1" = --check ] && { dry=1; shift; }
   load "$1"; local stale=0 repo ref head have
-  for repo in "${REPOS[@]}"; do
+  for repo in "${REPOS[@]}" "${EXTRA[@]}"; do
     ref=$(eval echo "\${REF_$repo:-}"); [ -n "$ref" ] || { stale=1; echo "  $repo: no recorded ref"; continue; }
     head=$(git -C $SRC/$repo ls-remote origin "refs/heads/$ref" | cut -c1-40)
     have=$(git -C $OV/${NAME}_ws/src/$repo rev-parse HEAD)
@@ -108,13 +110,13 @@ refresh() {
 quit() {
   load "$1"; [[ $NAME =~ ^[a-z0-9-]+$ ]] || die "unsafe session name '$NAME'"
   local O=$OV/${NAME}_ws WT=$SRC/.worktrees/$NAME repo
-  for repo in "${REPOS[@]}"; do
+  for repo in "${REPOS[@]}" "${EXTRA[@]}"; do
     [ -d $WT/$repo ] || continue
     [ -z "$(git -C $WT/$repo status --porcelain)" ] || die "$WT/$repo has changes or untracked files; nothing removed"
   done
   down "$NAME"
   [ -z "$(mine)" ] || die "processes on master $MASTER survived; nothing removed"
-  for repo in "${REPOS[@]}"; do [ -d $WT/$repo ] && git -C $SRC/$repo worktree remove $WT/$repo; done
+  for repo in "${REPOS[@]}" "${EXTRA[@]}"; do [ -d $WT/$repo ] && git -C $SRC/$repo worktree remove $WT/$repo; done
   rmdir $WT 2>/dev/null || true
   rm -rf -- "$O"
   rm -f -- $LOGS/stack_$MASTER.log $LOGS/stack_$MASTER.restarts.log $LOGS/debugger_$PORT.log $LOGS/build_$NAME.log
@@ -124,7 +126,7 @@ quit() {
 status() {
   load "$1"; local s=down; [ -n "$(mine)" ] && s=up
   echo "$NAME: $s  master $MASTER  debugger http://localhost:$PORT  refs: $REFS"
-  for repo in "${REPOS[@]}"; do printf '  %-32s %s\n' $repo "$(git -C $OV/${NAME}_ws/src/$repo log --oneline -1 2>/dev/null)"; done
+  for repo in "${REPOS[@]}" "${EXTRA[@]}"; do printf '  %-32s %s\n' $repo "$(git -C $OV/${NAME}_ws/src/$repo log --oneline -1 2>/dev/null)"; done
 }
 
 cmd=${1:-}

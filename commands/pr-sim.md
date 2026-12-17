@@ -17,7 +17,7 @@ without touching anyone's checkout:
 - detached worktrees in `~/ros_ws/src/.worktrees/<name>/<repo>` for msgs, common, task_executor and debugger,
   each at its PR/branch head on origin, or at `origin/<base>` when it has no ref;
 - an overlay `~/ros_overlays/<name>_ws` (catkin init'd, extends `~/ros_ws/devel`, kuka blacklisted,
-  `kuka_experimental` + `log` symlinked), built;
+  `log` symlinked), built; `kuka_experimental` gets its own detached worktree at `origin/<base>` (not built);
 - master port `11400 + (port − 8000)`, debugger on `port` (default: first free from 8020), recorded in
   `<overlay>/session.env`;
 - logs in `~/ros_overlays/logs/stack_<master>.log` and `debugger_<port>.log`.
