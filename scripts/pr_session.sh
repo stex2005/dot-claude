@@ -1,6 +1,6 @@
 #!/bin/bash
 # Debugger sim session for PRs/branches: detached worktrees + catkin overlay + master/debugger.
-#   pr_session.sh setup <name> [--port P] [--base B] <ref>...   ref = repo:branch | branch
+#   pr_session.sh setup <name> [--port P] [--base B] [<ref>...]   ref = repo:branch | branch (none: all at <base>)
 #   pr_session.sh up|down|status <name>
 #   pr_session.sh refresh <name>   rebuild + reboot only if an origin head moved
 #   pr_session.sh quit <name>      stop it, remove its worktrees, overlay and logs
@@ -23,6 +23,7 @@ HW="mobile_base_major_rev:=${HW_BASE_MAJOR:-E} mobile_base_minor_rev:=${HW_BASE_
 KUKA_BLACKLIST="kuka_eki_hw_interface kuka_experimental kuka_kr10_support kuka_kr120_support kuka_kr150_support kuka_kr16_support kuka_kr210_support kuka_kr3_support kuka_kr5_support kuka_kr6_support kuka_lbr_iiwa_support kuka_msgs kuka_kss_hw_interface kuka_resources kuka_rsi_hw_interface kuka_rsi_simulator"
 
 die() { echo "error: $*" >&2; exit 1; }
+T0=$SECONDS; say() { printf '[%3ss] %s\n' $((SECONDS - T0)) "$*"; }  # progress, elapsed since start
 full_repo() { case $1 in te|task_executor) echo unloading_robot_task_executor;; common) echo unloading_robot_common;;
   msgs) echo unloading_robot_msgs;; debugger|dbg) echo unloading_robot_debugger;; unloading_robot_*) echo "$1";; *) die "unknown repo '$1'";; esac; }
 listening() { ss -ltn | grep -qE ":$1 "; }
@@ -37,7 +38,6 @@ mine() { local p; for p in $(pgrep -u "$(id -u)"); do [ "$p" = "$$" ] && continu
 setup() {
   local name=$1; shift; local port="" base=develop; local -a refs=()
   while [ $# -gt 0 ]; do case $1 in --port) port=$2; shift 2;; --base) base=$2; shift 2;; *) refs+=("$1"); shift;; esac; done
-  [ ${#refs[@]} -gt 0 ] || die "give at least one ref (repo:branch or branch)"
   local O=$OV/${name}_ws WT=$SRC/.worktrees/$name
   if [ -z "$port" ]; then for p in $(seq 8020 8099); do listening $p || claimed PORT $p || { port=$p; break; }; done; fi
   local master=$((11400 + port - 8000))
@@ -49,7 +49,8 @@ setup() {
     if [[ $r == *:* ]]; then want[$(full_repo "${r%%:*}")]=${r#*:}
     else for repo in "${REPOS[@]}"; do git -C $SRC/$repo ls-remote --exit-code --heads origin "$r" >/dev/null 2>&1 && want[$repo]=$r; done; fi
   done
-  [ ${#want[@]} -gt 0 ] || die "none of the refs exist on origin"
+  [ ${#refs[@]} -eq 0 ] || [ ${#want[@]} -gt 0 ] || die "none of the refs exist on origin"
+  say "fetching and checking out worktrees"
   for repo in "${REPOS[@]}" "${EXTRA[@]}"; do
     local ref=${want[$repo]:-$base}
     git -C $SRC/$repo fetch -q origin "$ref" 2>/dev/null || { [ -z "${want[$repo]:-}" ] || die "$repo: no origin/$ref"; ref=develop; git -C $SRC/$repo fetch -q origin develop; }
@@ -65,10 +66,11 @@ setup() {
   ln -sfn $WS/log $O/log
   [ -d $O/.catkin_tools ] || (cd $O && catkin init >/dev/null && catkin config --extend $WS/devel >/dev/null)
   (cd $O && catkin config --blacklist $KUKA_BLACKLIST >/dev/null)  # older overlays skipped the description too
-  echo "building overlay $O ..."
+  say "building overlay $O (log: $LOGS/build_$name.log)"
   (cd $O && catkin build --no-status --summarize "${REPOS[@]}" "${KUKA_BUILD[@]}" > $LOGS/build_$name.log 2>&1) || die "build failed, see $LOGS/build_$name.log"
+  say "build done"
   printf 'NAME=%s\nPORT=%s\nMASTER=%s\nBASE=%s\nREFS="%s"\n%s' "$name" "$port" "$master" "$base" "${refs[*]}" "$resolved" > $O/session.env
-  echo "session '$name' ready: master $master, debugger http://localhost:$port  (start: pr_session.sh up $name)"
+  say "session '$name' ready: master $master, debugger http://localhost:$port  (start: pr_session.sh up $name)"
 }
 
 up() {
@@ -76,10 +78,16 @@ up() {
   [ -n "$(mine)" ] && { echo "already running (master $MASTER)"; return; }
   listening $MASTER && die "master port $MASTER is taken by another process"
   listening $PORT && die "debugger port $PORT is taken by another process"
-  cd $SRC && nohup setsid bash -c "source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 ROS_WS=$O; exec roslaunch -p $MASTER unloading_robot_debugger debugger_backend.launch use_rviz:=false contoro_config:=/var/lib/contoro/config/config.yaml $HW" > $LOGS/stack_$MASTER.log 2>&1 < /dev/null & disown
-  for i in $(seq 1 60); do ROS_MASTER_URI=http://localhost:$MASTER timeout 3 rosservice list 2>/dev/null | grep -q get_swing_to_conveyor_plan_service && { echo "nodes up (master $MASTER)"; break; }; sleep 3; done
-  cd $O/src/unloading_robot_debugger && nohup setsid bash -c "source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 PORT=$PORT ROS_WS=$O DEBUGGER_STACK_LOG=$LOGS/stack_$MASTER.log; exec python3 app.py" > $LOGS/debugger_$PORT.log 2>&1 < /dev/null & disown
-  for i in $(seq 1 30); do curl -s -o /dev/null -w "%{http_code}" http://localhost:$PORT/ | grep -q 200 && { echo "debugger up: http://localhost:$PORT"; return; }; sleep 2; done
+  # setsid -f forks and returns at once; a backgrounded `cd && nohup ... &` list leaves a subshell
+  # holding the caller's stdout until the stack exits, so the call never returned.
+  say "starting ROS stack (log: $LOGS/stack_$MASTER.log)"
+  setsid -f bash -c "cd $SRC; source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 ROS_WS=$O; exec roslaunch -p $MASTER unloading_robot_debugger debugger_backend.launch use_rviz:=false contoro_config:=/var/lib/contoro/config/config.yaml $HW" > $LOGS/stack_$MASTER.log 2>&1 < /dev/null
+  local ok=0
+  for i in $(seq 1 180); do ROS_MASTER_URI=http://localhost:$MASTER timeout 3 rosservice list 2>/dev/null | grep -q get_swing_to_conveyor_plan_service && { ok=1; break; }; sleep 1; done
+  [ $ok = 1 ] || { tail -20 $LOGS/stack_$MASTER.log >&2; die "TE nodes not up after 3 min, see $LOGS/stack_$MASTER.log"; }
+  say "nodes up (master $MASTER); starting debugger (log: $LOGS/debugger_$PORT.log)"
+  setsid -f bash -c "cd $O/src/unloading_robot_debugger; source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 PORT=$PORT ROS_WS=$O DEBUGGER_STACK_LOG=$LOGS/stack_$MASTER.log; exec python3 app.py" > $LOGS/debugger_$PORT.log 2>&1 < /dev/null
+  for i in $(seq 1 60); do curl -s -o /dev/null -w "%{http_code}" http://localhost:$PORT/ | grep -q 200 && { say "READY: debugger http://localhost:$PORT  (master $MASTER)"; return; }; sleep 1; done
   die "debugger did not answer on $PORT, see $LOGS/debugger_$PORT.log"
 }
 
@@ -137,7 +145,7 @@ case $cmd in
 esac
 [ $# -gt 0 ] && set -- "$cmd" "${@:2}"
 case ${1:-} in
-  setup) shift; [ $# -ge 1 ] || die "usage: setup <name> [--port P] [--base B] <ref>..."; setup "$@";;
+  setup) shift; [ $# -ge 1 ] || die "usage: setup <name> [--port P] [--base B] [<ref>...]"; setup "$@";;
   check) [ $# -eq 2 ] || die "usage: check <name>"; refresh --check "$2";;
   up|down|status|refresh|quit) [ $# -eq 2 ] || die "usage: $1 <name>"; $1 "$2";;
   list) for e in $OV/*_ws/session.env; do [ -f "$e" ] && (source "$e"; status "$NAME" | sed -n 1p); done;;

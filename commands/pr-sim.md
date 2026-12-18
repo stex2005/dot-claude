@@ -62,6 +62,8 @@ command only resolves arguments.
      It becomes `<short-repo>:<headRefName>`. Note its `baseRefName`.
    - Anything else is a branch name, passed as is (`repo:branch` pins it to one repo; a bare branch applies
      to every repo that has it on origin).
+   - No refs at all (e.g. `/pr-sim start edge-cases`, a name with no session yet): set it up with every repo
+     at `origin/<base>`; don't fail or ask for a ref. `up`/`start` on a name that has no session means this.
    - A closed/merged PR: say so and ask before going on (its branch may be gone).
    - Sibling PRs: if a PR body has a cross-repo table, offer to include the listed PRs too.
 
@@ -81,10 +83,13 @@ command only resolves arguments.
 6. **Port.** Pass `--port P` only if the user gave one. The script refuses a port that is listening or owned
    by another session; report that, don't pick another silently.
 
-7. **Run** (setup prints each repo's ref and sha, builds, takes ~1–3 min):
+7. **Run** setup and up as **one foreground Bash call** (timeout 600000), output unpiped: no `| tail`,
+   no `run_in_background`. Both print `[Ns]` progress lines; `up` returns as soon as it prints
+   `READY: debugger http://localhost:<port>` (about 1 min for a new session: fetch ~5 s, build ~30 s,
+   stack ~12 s, debugger ~1 s). Report the URL in the same turn, right when the call returns; the user is
+   waiting on it.
    ```bash
-   ~/.claude/scripts/pr_session.sh setup <name> [--port P] --base <base> <ref>...
-   ~/.claude/scripts/pr_session.sh up <name>
+   ~/.claude/scripts/pr_session.sh setup <name> [--port P] --base <base> [<ref>...] && ~/.claude/scripts/pr_session.sh up <name>
    ```
    Re-running setup on an existing name refreshes the worktrees to the current origin heads (refuses if a
    worktree has local changes) and rebuilds; then `down` + `up` to load it (`refresh` does all of that, only when needed).
