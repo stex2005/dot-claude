@@ -30,6 +30,7 @@ release line, `stack-*` for `gh stack` stacks.
 | `/pr-create` | Lint, format, and open a PR for the current branch |
 | `/pr-checkout` | Check out a PR/branch in the main `ros_ws` checkouts across sibling repos, freeing it from worktrees |
 | `/pr-sim` | Debugger sim session for PRs or branches — detached worktrees, catkin overlay, own ROS master and port (`scripts/pr_session.sh`). `check` / `update` / `up` / `down` / `status` / `quit` / `list` |
+| `/pr-scene` | Regression scene suite in `~/Data/scenes` — add a critical scene (field container, upload or session), trim the boxes picked before it through a sim session's debugger (box ids kept), name it, record what it checks (`scripts/scene_suite.sh`). `load` / `list` / `check` / `index` |
 | `/pr-next` | What's left on the PR you're on, in order, then hands off the next step |
 | `/pr-reply` | Answer reviewers' comments on your PR — fix or explain, one at a time, on your go-ahead |
 | `/pr-merge` | Merge a PR and its sibling-repo PRs — order, stacked parents, rebases, checks, preview, then clean up (`check` = read-only) |
@@ -40,6 +41,7 @@ release line, `stack-*` for `gh stack` stacks.
 |---|---|
 | `/pr-review` | Comprehensive code review of a PR (`ask` to decide severity/fix per finding) |
 | `/pr-fix` | Fix `/pr-review` findings one at a time, on your go-ahead, then test |
+| `/pr-test-cleanup` | Keep the suite lean: trim circular, over-mocked, implementation-pinned, duplicate or non-essential tests around a PR (also ones it doesn't touch), on your go-ahead |
 | `/pr-review-post` | Post `/pr-review` findings as short, human-like PR comments, on your go-ahead |
 
 ### Git

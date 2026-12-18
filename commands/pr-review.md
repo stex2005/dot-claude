@@ -51,6 +51,7 @@ A PR carries only essential tests: new core logic, or a regression the existing 
 - Do the PR's tests test behavior rather than implementation details?
 - Are there tests that aren't essential, for example coverage of pass-through wiring, duplicates of existing coverage, or development scaffolding? Flag them for removal.
 - Don't ask for tests for coverage's sake. A finding that only asks for a test is a MAY, unless the test is essential.
+- Are the tests around the change, touched or not, circular, over-mocked or pinned to the implementation (hardcoded orders, counts, strings)? When there are more than a couple, make one finding that recommends `/pr-test-cleanup`.
 
 ### Architecture & Structure
 
