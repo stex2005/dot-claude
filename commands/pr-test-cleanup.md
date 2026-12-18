@@ -17,6 +17,15 @@ Keep the test suite lean, always: small, modular and in scope, one test per beha
    - extra paths named in the arguments.
 3. Stop at that boundary. Don't sweep the whole suite. A bigger problem found just outside it, such as a file-wide pattern, goes in the summary as a follow-up.
 
+## Budget
+
+Stay cheap in tokens and time:
+- Find tests by grep, not by reading. Read only the test functions and fixtures that hit the changed symbols (`sed -n`/offsets), never whole test files or the whole module under test.
+- At most 8 findings per run. When there are more, keep the ones that remove the most duplication or pinning, and list the rest as follow-ups in one line each.
+- No subagents, and no full-suite runs. Per finding, run only the affected tests (node ids or `-k`). Run all the in-scope files once, at the end, before the summary.
+- Start one private test master at the first run and reuse it. Stop it by its PID at the finish.
+- Keep proposals to the template. Don't paste test bodies back; name them by `file:line`.
+
 ## What to look for
 
 For each test in scope, read it and the code it exercises. Then classify it:
