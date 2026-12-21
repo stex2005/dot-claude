@@ -39,6 +39,7 @@ setup() {
   local name=$1; shift; local port="" base=develop; local -a refs=()
   while [ $# -gt 0 ]; do case $1 in --port) port=$2; shift 2;; --base) base=$2; shift 2;; *) refs+=("$1"); shift;; esac; done
   local O=$OV/${name}_ws WT=$SRC/.worktrees/$name
+  [ -z "$port" ] && [ -f $O/session.env ] && port=$(sed -n 's/^PORT=//p' $O/session.env)  # re-setup keeps its port
   if [ -z "$port" ]; then for p in $(seq 8020 8099); do listening $p || claimed PORT $p || { port=$p; break; }; done; fi
   local master=$((11400 + port - 8000))
   [ -f $O/session.env ] && grep -qx "PORT=$port" $O/session.env || { listening $port && die "port $port is in use"; claimed PORT $port && die "port $port belongs to another session"; }
@@ -53,7 +54,7 @@ setup() {
   say "fetching and checking out worktrees"
   for repo in "${REPOS[@]}" "${EXTRA[@]}"; do
     local ref=${want[$repo]:-$base}
-    git -C $SRC/$repo fetch -q origin "$ref" 2>/dev/null || { [ -z "${want[$repo]:-}" ] || die "$repo: no origin/$ref"; ref=develop; git -C $SRC/$repo fetch -q origin develop; }
+    git -C $SRC/$repo fetch -q origin "$ref" 2>/dev/null || { [ -z "${want[$repo]:-}" ] || die "$repo: no origin/$ref"; echo "  WARNING: $repo has no origin/$ref, using develop" >&2; ref=develop; git -C $SRC/$repo fetch -q origin develop; }
     local sha; sha=$(git -C $SRC/$repo rev-parse FETCH_HEAD)
     if [ -d $WT/$repo ]; then
       [ -z "$(git -C $WT/$repo status --porcelain --untracked-files=no)" ] || die "$WT/$repo has local changes"
