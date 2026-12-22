@@ -40,6 +40,7 @@ release line, `stack-*` for `gh stack` stacks.
 | Command | Description |
 |---|---|
 | `/pr-review` | Comprehensive code review of a PR (`ask` to decide severity/fix per finding) |
+| `/pr-explain` | Explain a PR and its siblings: the problem, each behaviour change before vs after (traced to code), what stays the same, interfaces, tests. Read-only |
 | `/pr-fix` | Fix `/pr-review` findings one at a time, on your go-ahead, then test |
 | `/pr-test-cleanup` | Keep the suite lean: trim circular, over-mocked, implementation-pinned, duplicate or non-essential tests around a PR (also ones it doesn't touch), on your go-ahead |
 | `/pr-review-post` | Post `/pr-review` findings as short, human-like PR comments, on your go-ahead |
