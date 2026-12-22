@@ -82,7 +82,17 @@ up() {
   # setsid -f forks and returns at once; a backgrounded `cd && nohup ... &` list leaves a subshell
   # holding the caller's stdout until the stack exits, so the call never returned.
   say "starting ROS stack (log: $LOGS/stack_$MASTER.log)"
-  setsid -f bash -c "cd $SRC; source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 ROS_WS=$O; exec roslaunch -p $MASTER unloading_robot_debugger debugger_backend.launch use_rviz:=false contoro_config:=/var/lib/contoro/config/config.yaml $HW" > $LOGS/stack_$MASTER.log 2>&1 < /dev/null
+  # The stack reads hardware from contoro_config, not the *_rev args: give it a per-session copy.
+  python3 - /var/lib/contoro/config/config.yaml $O/config.yaml "${HW_BASE_MAJOR:-E}${HW_BASE_MINOR:-2}" "${HW_CAMERA_MAJOR:-E}${HW_CAMERA_MINOR:-2}" "${HW_GRIPPER_MAJOR:-E}${HW_GRIPPER_MINOR:-2}" "${HW_CONVEYOR_MAJOR:-D}${HW_CONVEYOR_MINOR:-5}" "${HW_BOTTOM_LIDAR:-false}" <<'PY'
+import sys, yaml
+src, dst, base, cam, grip, conv, lidar = sys.argv[1:]
+c = yaml.safe_load(open(src)); r = c["hardware"]["revision"]
+for k, v in (("mobile_base", base), ("camera_mount", cam), ("gripper", grip), ("conveyor", conv)):
+    r[k] = {"major": v[0], "minor": v[1:]}
+r["has_bottom_lidar"] = lidar == "true"
+yaml.safe_dump(c, open(dst, "w"), sort_keys=False)
+PY
+  setsid -f bash -c "cd $SRC; source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 ROS_WS=$O; exec roslaunch -p $MASTER unloading_robot_debugger debugger_backend.launch use_rviz:=false contoro_config:=$O/config.yaml $HW" > $LOGS/stack_$MASTER.log 2>&1 < /dev/null
   local ok=0
   for i in $(seq 1 180); do ROS_MASTER_URI=http://localhost:$MASTER timeout 3 rosservice list 2>/dev/null | grep -q get_swing_to_conveyor_plan_service && { ok=1; break; }; sleep 1; done
   [ $ok = 1 ] || { tail -20 $LOGS/stack_$MASTER.log >&2; die "TE nodes not up after 3 min, see $LOGS/stack_$MASTER.log"; }
