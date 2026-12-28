@@ -42,6 +42,7 @@ Before diving into the code, verify:
 - **Design Principles**: Does the code respect SOLID? Follow existing patterns? Avoid DRY violations?
 - **Code Style**: Magic numbers/strings extracted? Dead or commented-out code removed?
 - **Type Safety**: Are parameters and return types annotated (in typed/type-hinted languages)?
+- Could the change be clearly simpler or shorter (duplicated rules, needless layers or state, tangled functions)? When there are more than a couple of such cases, make one finding that recommends `/pr-code-cleanup`.
 
 ### Testing
 
