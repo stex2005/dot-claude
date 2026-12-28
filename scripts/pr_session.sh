@@ -94,8 +94,14 @@ yaml.safe_dump(c, open(dst, "w"), sort_keys=False)
 PY
   setsid -f bash -c "cd $SRC; source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 ROS_WS=$O; exec roslaunch -p $MASTER unloading_robot_debugger debugger_backend.launch use_rviz:=false contoro_config:=$O/config.yaml $HW" > $LOGS/stack_$MASTER.log 2>&1 < /dev/null
   local ok=0
-  for i in $(seq 1 180); do ROS_MASTER_URI=http://localhost:$MASTER timeout 3 rosservice list 2>/dev/null | grep -q get_swing_to_conveyor_plan_service && { ok=1; break; }; sleep 1; done
-  [ $ok = 1 ] || { tail -20 $LOGS/stack_$MASTER.log >&2; die "TE nodes not up after 3 min, see $LOGS/stack_$MASTER.log"; }
+  # Probe in the overlay's env, not the caller's: an unsourced caller has no rosservice module.
+  local err=$LOGS/probe_$MASTER.err
+  for i in $(seq 1 180); do
+    (set +u; source $O/devel/setup.bash; ROS_MASTER_URI=http://localhost:$MASTER timeout 3 rosservice list) 2>$err | grep -q get_swing_to_conveyor_plan_service && { ok=1; break; }
+    grep -qE 'Traceback|command not found|No module' $err && { cat $err >&2; die "readiness probe itself fails (rosservice), not the stack"; }
+    sleep 1; done
+  [ $ok = 1 ] || { tail -20 $LOGS/stack_$MASTER.log >&2; tail -3 $err >&2; die "TE nodes not up after 3 min, see $LOGS/stack_$MASTER.log"; }
+  rm -f $err
   say "nodes up (master $MASTER); starting debugger (log: $LOGS/debugger_$PORT.log)"
   setsid -f bash -c "cd $O/src/unloading_robot_debugger; source $O/devel/setup.bash; export ROS_MASTER_URI=http://localhost:$MASTER PYTHONUNBUFFERED=1 PORT=$PORT ROS_WS=$O DEBUGGER_STACK_LOG=$LOGS/stack_$MASTER.log; exec python3 app.py" > $LOGS/debugger_$PORT.log 2>&1 < /dev/null
   for i in $(seq 1 60); do curl -s -o /dev/null -w "%{http_code}" http://localhost:$PORT/ | grep -q 200 && { say "READY: debugger http://localhost:$PORT  (master $MASTER)"; return; }; sleep 1; done
