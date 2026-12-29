@@ -12,7 +12,7 @@ This isn't a bug hunt. If you find a bug or a behaviour that looks wrong, don't 
 
 ## Scope
 
-1. Resolve the PR from the arguments (number, URL or branch), else the current branch's PR, else the one discussed earlier in this conversation. No PR yet: use the branch's diff against its base, uncommitted changes included. Work in the checkout or worktree that holds the branch. If none holds it, ask where to work. Never edit on `main`, `develop` or a release-candidate branch.
+1. Resolve the branch, the checkout that holds it in each repo and that repo's PR by following `~/.claude/docs/pr-workspace-resolution.md`. Read it — it works from `~/ros_ws/src`, which is not a git repo, so a branch name, a PR number or a working directory is not something to ask for before those steps have run. The arguments (number, URL or branch) name the branch when given, else take the PR discussed earlier in this conversation. No PR yet: use the branch's diff against its base, uncommitted changes included. Never edit on `main`, `develop` or a release-candidate branch.
 2. Collect the code in scope:
    - the production code the diff adds or changes (`git diff <base>...HEAD`, without tests, generated files and lock files), and the whole functions around those lines;
    - its direct callers and callees, when the cleanup needs them;

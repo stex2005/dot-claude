@@ -12,8 +12,8 @@ This is the whole review, not one axis of it: bugs, design, tests, operations, s
 
 ## Scope
 
-1. Resolve the PR from the arguments (number, URL or branch), else the current branch's PR, else the one discussed earlier in this conversation. No PR yet: use the branch's diff against its base, uncommitted changes included.
-2. Work in the checkout or worktree that holds the branch, in every repo the findings touch. If none holds it, ask where to work. Never edit on `main`, `develop` or a release-candidate branch.
+1. Resolve the branch, the checkout that holds it in each repo and that repo's PR by following `~/.claude/docs/pr-workspace-resolution.md`. Read it — it works from `~/ros_ws/src`, which is not a git repo, so a branch name, a PR number or a working directory is not something to ask for before those steps have run. The arguments (number, URL or branch) name the branch when given, else take the PR discussed earlier in this conversation. No PR yet: use the branch's diff against its base, uncommitted changes included. Never edit on `main`, `develop` or a release-candidate branch.
+2. Work in that checkout, in every repo the findings touch.
 3. When the arguments name finding numbers, take only those from the review and skip the rest.
 
 ## The review

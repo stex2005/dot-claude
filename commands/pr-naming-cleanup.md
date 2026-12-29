@@ -14,7 +14,7 @@ This isn't a bug hunt or a code cleanup. A bug goes to `/pr-review` and `/pr-cod
 
 ## Scope
 
-1. Resolve the PR from the arguments (number, URL or branch), else the current branch's PR, else the one discussed earlier in this conversation. No PR yet: use the branch's diff against its base, uncommitted changes included. Work in the checkout or worktree that holds the branch. If none holds it, ask where to work. Never edit on `main`, `develop` or a release-candidate branch.
+1. Resolve the branch, the checkout that holds it in each repo and that repo's PR by following `~/.claude/docs/pr-workspace-resolution.md`. Read it — it works from `~/ros_ws/src`, which is not a git repo, so a branch name, a PR number or a working directory is not something to ask for before those steps have run. The arguments (number, URL or branch) name the branch when given, else take the PR discussed earlier in this conversation. No PR yet: use the branch's diff against its base, uncommitted changes included. Never edit on `main`, `develop` or a release-candidate branch.
 2. Collect the names in scope, from `git diff <base>...HEAD` (production code and tests, not generated or lock files):
    - identifiers the diff adds or renames: modules, files, classes, functions, methods, parameters, variables, constants, fields, enum values;
    - strings that act as names: ROS params and topics, config keys, message and service fields, log tags and searchable log text, error tokens, debugger/API keys, test names and parametrize ids;

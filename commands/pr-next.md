@@ -18,12 +18,14 @@ to get it merged, in order. Read-only until you pick a step.
 
 ## Step 1 — Find the PR(s)
 
-1. Branch = the argument, else the current branch. On a protected branch (`develop`, `main`,
-   `master`, `release-candidate/*`) or detached HEAD → say there's no PR in progress and stop.
-2. Repos = the current repo plus every sibling (`../*/.git`) that has a local or `origin/` branch with
-   the same name.
-3. Per repo: `gh pr list --head <branch> --state all --json number,state,isDraft,url,title,body,baseRefName`.
-   No PR yet but commits ahead of the base → the first step is `/pr-create`.
+Follow `~/.claude/docs/pr-workspace-resolution.md` — read it and work through its four steps: the
+workspace root, the repos, the branch and the checkout that holds it, then each repo's PR. It works
+from `~/ros_ws/src`, which is not a git repo, so don't ask for a branch name or stop for a missing
+`git branch --show-current` before those steps have run. On top of them:
+
+1. The argument, when given, is the branch. A branch that resolves to a protected one (`develop`,
+   `main`, `master`, `release-candidate/*`) → say there's no PR in progress and stop.
+2. A repo with the branch but no PR, and commits ahead of the base → the first step is `/pr-create`.
 
 ## Step 2 — Check what's left (per repo)
 
@@ -87,9 +89,10 @@ Ask with `AskUserQuestion`: do the next step / pick another step / none. On a pi
 command (`/git-commit`, `/git-rebase`, `/pr-reply N`, `/pr-create`, `/release-scope …`). Pushing,
 `gh pr ready` and requesting reviewers are outward actions — confirm the exact command first.
 
-A quality-pass step edits code, which this command doesn't do: name the command to run
-(`/pr-code-fix`, `/pr-code-cleanup`, `/pr-naming-cleanup`, `/pr-test-cleanup`, `/pr-review`) and
-stop there.
+A quality-pass step edits code, which this command doesn't do: name the command to run with the
+branch as its argument (`/pr-code-fix <branch>`, `/pr-code-cleanup`, `/pr-naming-cleanup`,
+`/pr-test-cleanup`, `/pr-review`) and stop there. They resolve the branch, the worktrees and the PRs
+the same way this command did, so don't warn that they may not find them.
 
 ## Rules
 

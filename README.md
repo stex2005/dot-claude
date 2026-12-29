@@ -12,12 +12,16 @@ cd ~/.dot-claude
 ./install.sh
 ```
 
-This copies commands to `~/.claude/commands/`, helper scripts to `~/.claude/scripts/`, and the two canonical
-stacked-PR reference docs to `~/.claude/docs/`. The `stack-*` commands cite
-`~/.claude/docs/stacked-pr-workflow.md` and
-`~/.claude/docs/gh-stack-json-reference.md` by absolute path at runtime, so both
-must be installed for those commands to work — re-run `./install.sh` after
-pulling changes to either file.
+This copies commands to `~/.claude/commands/`, helper scripts to `~/.claude/scripts/`, and three
+reference docs to `~/.claude/docs/`. The commands cite those docs by absolute path at runtime,
+because they run with the workspace as cwd, not this repository — so all three must be installed,
+and `./install.sh` has to be re-run after pulling changes to any of them:
+
+| Doc | Cited by | Carries |
+|---|---|---|
+| `stacked-pr-workflow.md` | `stack-*` | the canonical guard and manifest schema |
+| `gh-stack-json-reference.md` | `stack-*` | the `.stack` jq snippets |
+| `pr-workspace-resolution.md` | `pr-*` | how to find the workspace root, the branch, the checkout holding it and the PRs from any cwd — `~/ros_ws/src` is not a git repo |
 
 ## Commands
 

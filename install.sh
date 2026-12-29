@@ -19,6 +19,7 @@ new_manifest="$(
   for d in skills/*/; do basename "$d" | sed 's#^#skills/#'; done
   echo docs/stacked-pr-workflow.md
   echo docs/gh-stack-json-reference.md
+  echo docs/pr-workspace-resolution.md
 )"
 
 # Prune what a previous install shipped but this one no longer does. Without a
@@ -50,10 +51,14 @@ chmod +x "$SCRIPTS_DIR"/*.sh
 # snippets — without them an executor would improvise and corrupt the manifest.
 cp -f "$SCRIPT_DIR"/docs/stacked-pr-workflow.md "$DOCS_DIR/"
 cp -f "$SCRIPT_DIR"/docs/gh-stack-json-reference.md "$DOCS_DIR/"
+# Cited the same way by the pr-* commands: how to find the workspace root, the
+# branch, the checkout that holds it and the PRs from any cwd, including
+# ~/ros_ws/src, which is not a git repo.
+cp -f "$SCRIPT_DIR"/docs/pr-workspace-resolution.md "$DOCS_DIR/"
 
 printf '%s\n' "$new_manifest" >"$MANIFEST"
 
 echo "Installed dot-claude commands to $TARGET_DIR"
-echo "Installed stacked-PR reference docs to $DOCS_DIR"
+echo "Installed reference docs to $DOCS_DIR"
 echo "Installed dot-claude skills to $SKILLS_DIR"
 echo "Installed dot-claude scripts to $SCRIPTS_DIR"

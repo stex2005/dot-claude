@@ -10,7 +10,7 @@ Arguments: `$ARGUMENTS`. The PR is the argument that is not `ask` (a number, URL
 
 Pull the information about the PR using `gh pr view <pr> --comments` and `gh pr diff <pr>`.
 
-If no PR is named, use the one reviewed earlier in this conversation. If its head commits haven't changed, triage those findings instead of reviewing again.
+If no PR is named, use the one reviewed earlier in this conversation. If its head commits haven't changed, triage those findings instead of reviewing again. If none was, or the argument is a branch, resolve it with `~/.claude/docs/pr-workspace-resolution.md`: read it and follow its steps for the workspace root, the repos, the branch and each repo's PR. It works from `~/ros_ws/src`, which is not a git repo and where `gh` needs `-R <owner>/<repo>` — so don't ask for a branch name or a PR number before those steps have run.
 
 When asked to include companion or sibling PRs, take the list from the PR descriptions. Also look for same-named branches in the other repos: a companion with a branch but no PR has no CI and can't be reviewed, which is a finding in itself.
 
