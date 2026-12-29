@@ -45,6 +45,8 @@ A finding that only asks for a test is recommended as `skip` unless the test is 
 
 A finding that isn't a code change, such as opening a PR, merge order or confirming something with another team, is listed as `needs you`. Don't act on it, and move on to the next proposal in the same turn.
 
+**Exception: a finding only the user can decide** (is a value right for the hardware, is a behaviour change acceptable, merge or revert). Ask it straight away with `AskUserQuestion`, one finding per call, before the next proposal. Don't leave it as `needs you` or bury it in a proposal or in the closing question. The question stands on its own: the fact found, what it changes on the robot or for the user, and the decision needed. Each option says what you'll do if it's picked. A "fix" or "go" on another finding doesn't answer it.
+
 ## Loop
 
 After each proposal, the user may say:
