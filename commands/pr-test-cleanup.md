@@ -8,6 +8,8 @@ argument-hint: [pr-number|url|branch] [path...]
 
 Keep the test suite lean, always: small, modular and in scope, one test per behaviour, each checking an outcome, nothing spurious. When in doubt, fewer tests. Work on the tests around a PR, the ones it touches and the ones that cover the code it changes, even when the PR itself doesn't touch them. Go through the findings one at a time, like `/pr-fix`, and change tests only on the user's go-ahead.
 
+Production code belongs to `/pr-code-cleanup`, names to `/pr-naming-cleanup`.
+
 ## Scope
 
 1. Resolve the PR from the arguments (number, URL or branch), else the current branch's PR, else the one discussed earlier in this conversation. Work in the checkout or worktree that holds its branch. If none holds it, ask where to work. Never edit on `main` or `develop`.

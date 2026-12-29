@@ -43,6 +43,7 @@ Before diving into the code, verify:
 - **Code Style**: Magic numbers/strings extracted? Dead or commented-out code removed?
 - **Type Safety**: Are parameters and return types annotated (in typed/type-hinted languages)?
 - Could the change be clearly simpler or shorter (duplicated rules, needless layers or state, tangled functions)? When there are more than a couple of such cases, make one finding that recommends `/pr-code-cleanup`.
+- Do the new names match what the module and codebase already call the same thing (no new synonym, no second pattern, units in names)? When there are more than a couple of mismatches, make one finding that recommends `/pr-naming-cleanup`.
 
 ### Testing
 
