@@ -36,12 +36,16 @@ release line, `stack-*` for `gh stack` stacks.
 | `/pr-merge` | Merge a PR and its sibling-repo PRs — order, stacked parents, rebases, checks, preview, then clean up (`check` = read-only) |
 | `/pr-cleanup` | Clean up after one merged PR and its siblings — worktrees, branches, CI branches, plans, overlays |
 
-### Reviewing others' PRs
+### Review and cleanup
+Run in this order, one session each: `/pr-code-fix` → `/pr-code-cleanup` → `/pr-naming-cleanup` →
+`/pr-test-cleanup` → `/pr-review` again on the result. `/pr-next` reports where a PR is in that
+ladder.
+
 | Command | Description |
 |---|---|
 | `/pr-review` | Comprehensive code review of a PR (`ask` to decide severity/fix per finding) |
 | `/pr-explain` | Explain a PR and its siblings: the problem, each behaviour change before vs after (traced to code), what stays the same, interfaces, tests. Read-only |
-| `/pr-fix` | Fix `/pr-review` findings one at a time, on your go-ahead, then test |
+| `/pr-code-fix` | Review a PR and fix what the review finds, one finding at a time, on your go-ahead, then test |
 | `/pr-code-cleanup` | Simplify, restructure and shorten the code around a PR with behaviour unchanged, one finding at a time on your go-ahead (use instead of `/simplify`) |
 | `/pr-test-cleanup` | Keep the suite lean: trim circular, over-mocked, implementation-pinned, duplicate or non-essential tests around a PR (also ones it doesn't touch), on your go-ahead |
 | `/pr-naming-cleanup` | Check that a PR's names match the module's and codebase's conventions (one term per concept, same patterns, units, log tags); renames on your go-ahead, asks when the codebase is split |

@@ -114,3 +114,7 @@ Print the review to the console with:
 - Overall status at the top (ready to merge, needs work, etc.)
 - Grouped findings by severity (MUST / SHOULD / MAY)
 - Specific line references where applicable
+
+End by naming the next step: `/pr-code-fix` to fix the findings one at a time on your own PR, or
+`/pr-review-post` to comment them on someone else's. Both reuse this review's findings as they
+stand, so don't review again.

@@ -8,7 +8,7 @@ argument-hint: [pr-number|url|branch] [path...]
 
 Make the PR's code smaller and easier to read without changing what it does: less code, fewer concepts, one place per rule. A cleanup that adds more than it removes needs a clear gain in readability. Go through the findings one at a time, like `/pr-test-cleanup`, and change code only on the user's go-ahead.
 
-This isn't a bug hunt. If you find a bug or a behaviour that looks wrong, don't fix it here: list it in the summary for `/pr-review` and `/pr-fix`. Tests belong to `/pr-test-cleanup`, names to `/pr-naming-cleanup`.
+This isn't a bug hunt. If you find a bug or a behaviour that looks wrong, don't fix it here: list it in the summary for `/pr-review` and `/pr-code-fix`. Tests belong to `/pr-test-cleanup`, names to `/pr-naming-cleanup`.
 
 ## Scope
 

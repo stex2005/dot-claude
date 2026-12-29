@@ -10,7 +10,7 @@ One concept, one name, everywhere. A PR should speak the codebase's language, no
 
 Go through the findings one at a time, like `/pr-code-cleanup` and `/pr-test-cleanup`, and rename only on the user's go-ahead.
 
-This isn't a bug hunt or a code cleanup. A bug goes to `/pr-review` and `/pr-fix`, a simplification to `/pr-code-cleanup`, a test problem to `/pr-test-cleanup`; list them in the summary.
+This isn't a bug hunt or a code cleanup. A bug goes to `/pr-review` and `/pr-code-fix`, a simplification to `/pr-code-cleanup`, a test problem to `/pr-test-cleanup`; list them in the summary.
 
 ## Scope
 

@@ -36,14 +36,36 @@ Go through these in order; each failed check becomes a step.
 | 3 | Behind base / conflicts | `mergeable`, `git rev-list --count HEAD..origin/<base>` | `/git-rebase` |
 | 4 | CI | `statusCheckRollup` — failing check names + link | fix the named check |
 | 5 | Unresolved review threads / changes requested | graphql `reviewThreads { isResolved }`, `reviewDecision` | `/pr-reply <N>` |
-| 6 | Draft | `isDraft` | mark ready (`gh pr ready`) — only when 1–5 are clear |
-| 7 | No reviewers | `reviewRequests` empty and no reviews | request review |
-| 8 | PR body stale | title/summary vs the commits since the body was written | update the body |
-| 9 | Cross-repo links | sibling PRs on the same branch mention each other | add the cross-references |
-| 10 | Release ticket | the SRT ticket's `## Pull requests` lists this PR, and its status fits (not still `To Do`) | `/release-scope sync` or `update <key>` |
+| 6 | Quality pass not done | nothing in `gh`/`git` shows it — see **Quality pass** below | the first command of the ladder that's still left |
+| 7 | Draft | `isDraft` | mark ready (`gh pr ready`) — only when 1–6 are clear |
+| 8 | No reviewers | `reviewRequests` empty and no reviews | request review |
+| 9 | PR body stale | title/summary vs the commits since the body was written | update the body |
+| 10 | Cross-repo links | sibling PRs on the same branch mention each other | add the cross-references |
+| 11 | Release ticket | the SRT ticket's `## Pull requests` lists this PR, and its status fits (not still `To Do`) | `/release-scope sync` or `update <key>` |
 
 Waiting only on other people (approved-pending-merge by someone else, review requested and pending)
 is not a step — report it as "waiting on <who>".
+
+## Quality pass
+
+Before anyone else is asked to read the PR (checks 7 and 8), its code goes through this ladder, in
+order:
+
+| # | Command | What it leaves behind |
+|---|---|---|
+| 1 | `/pr-code-fix` | the review's findings fixed, one at a time (`/pr-review` alone when you only want the review printed, or `/pr-review-post` to comment it on someone else's PR) |
+| 2 | `/pr-code-cleanup` | less code and fewer concepts, behaviour unchanged |
+| 3 | `/pr-naming-cleanup` | one term per concept, matching the module and the codebase |
+| 4 | `/pr-test-cleanup` | a lean suite: essential tests only |
+| 5 | `/pr-review` | the diff reviewed again — steps 2–4 rewrote the code the first review passed |
+
+Nothing in `gh` or `git` output shows which of these ran, so this is the one check that rests on the
+conversation: treat a step as done when it ran earlier in this conversation, when its commits are in
+the branch, or when the user says so. Otherwise report the ladder from the first step still left, and
+name that one as the step — not the whole ladder.
+
+Each command is a working session of its own and ends with uncommitted changes. Hand off one at a
+time and stop; never chain two of them in one go.
 
 ## Step 3 — Report
 
@@ -64,6 +86,10 @@ claim traces to command output; cite PR numbers, failing check names, `file:line
 Ask with `AskUserQuestion`: do the next step / pick another step / none. On a pick, run the matching
 command (`/git-commit`, `/git-rebase`, `/pr-reply N`, `/pr-create`, `/release-scope …`). Pushing,
 `gh pr ready` and requesting reviewers are outward actions — confirm the exact command first.
+
+A quality-pass step edits code, which this command doesn't do: name the command to run
+(`/pr-code-fix`, `/pr-code-cleanup`, `/pr-naming-cleanup`, `/pr-test-cleanup`, `/pr-review`) and
+stop there.
 
 ## Rules
 

@@ -1,12 +1,12 @@
 ---
-description: Trim and restructure the tests around a PR — circular, over-mocked, implementation-pinned, duplicate or non-essential tests — including relevant tests the PR doesn't touch; one finding at a time like /pr-fix, edits on your go-ahead.
+description: Trim and restructure the tests around a PR — circular, over-mocked, implementation-pinned, duplicate or non-essential tests — including relevant tests the PR doesn't touch; one finding at a time like /pr-code-fix, edits on your go-ahead.
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
 argument-hint: [pr-number|url|branch] [path...]
 ---
 
 ## Goal
 
-Keep the test suite lean, always: small, modular and in scope, one test per behaviour, each checking an outcome, nothing spurious. When in doubt, fewer tests. Work on the tests around a PR, the ones it touches and the ones that cover the code it changes, even when the PR itself doesn't touch them. Go through the findings one at a time, like `/pr-fix`, and change tests only on the user's go-ahead.
+Keep the test suite lean, always: small, modular and in scope, one test per behaviour, each checking an outcome, nothing spurious. When in doubt, fewer tests. Work on the tests around a PR, the ones it touches and the ones that cover the code it changes, even when the PR itself doesn't touch them. Go through the findings one at a time, like `/pr-code-fix`, and change tests only on the user's go-ahead.
 
 Production code belongs to `/pr-code-cleanup`, names to `/pr-naming-cleanup`.
 
