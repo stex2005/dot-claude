@@ -53,7 +53,7 @@ ladder.
 | `/pr-code-cleanup` | Simplify, restructure and shorten the code around a PR with behaviour unchanged, one finding at a time on your go-ahead (use instead of `/simplify`) |
 | `/pr-test-cleanup` | Keep the suite lean: trim circular, over-mocked, implementation-pinned, duplicate or non-essential tests around a PR (also ones it doesn't touch), on your go-ahead |
 | `/pr-naming-cleanup` | Check that a PR's names match the module's and codebase's conventions (one term per concept, same patterns, units, log tags); renames on your go-ahead, asks when the codebase is split |
-| `/pr-review-post` | Post `/pr-review` findings as short, human-like PR comments, on your go-ahead |
+| `/pr-review-post` | Turn `/pr-review` findings into short, human-like comments in one pending review, sent only when you submit it at the end |
 
 ### Git
 | Command | Description |
