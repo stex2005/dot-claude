@@ -26,7 +26,8 @@ Rebase the current feature branch on its base and push.
 1. An argument that names a branch on `origin`: exact (`git ls-remote --exit-code --heads origin <arg>`),
    else a unique substring of a remote head — `/git-rebase hybrid-ert` → `feature/v4.1/hybrid-ert`.
    Several matches → ask. A leading `onto`/`off` word is ignored.
-2. The open PR's base: `gh pr view --json baseRefName -q .baseRefName`.
+2. The open PR's base: `gh pr view -R <o/r> --json baseRefName -q .baseRefName` (the slug from
+   `~/.claude/docs/pr-workspace-resolution.md`; bare `gh` has no repo at a workspace root).
 3. The repo default branch (`develop`, `main` or `master`).
 
 Say which base was picked and why before rebasing. In multi-repo mode resolve it per repo.

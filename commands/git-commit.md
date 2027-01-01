@@ -14,8 +14,10 @@ argument-hint: "[repo] [push]"
 0. **Args.** `push` anywhere in the args = push after committing without asking. Any other word is a
    repo directory name.
 1. **Find repos with changes.** With a repo arg, use it. Otherwise, if cwd is not a git repo it may be a
-   catkin workspace `src/`: `find . -maxdepth 2 -name .git -type d`, then `git status` in each. Run every
-   following step per repo, from its root.
+   catkin workspace `src/`: take the checkouts from `~/.claude/docs/pr-workspace-resolution.md` — the
+   repos at `*/.git`, **and every worktree** from `git -C <repo> worktree list`. A worktree's `.git` is a
+   *file* one or two levels under `.worktrees/`, so `find -type d` finds none of them and the commit
+   silently skips that work. Then `git status` in each. Run every following step per repo, from its root.
 2. On changed Python files (staged + unstaged): `ruff check --fix`, then `ruff format`.
 3. Summarize changes per repo (files, one-line what changed).
 4. Suggest **3 commit messages** per repo in the repo's convention (`feat:`, `fix:`, `refactor:`,

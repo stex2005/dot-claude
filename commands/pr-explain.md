@@ -26,15 +26,16 @@ In order, the first that applies:
 3. The PR this conversation worked on, reviewed or merged. Name it.
 4. Otherwise, ask which PR.
 
-Siblings: every repo in the workspace (`../*/.git`, or the workspace root's children) with a PR from
-the same head branch, plus the PRs a cross-repo table in the body names. Explain them together, as one
-change.
+Siblings: every repo in the workspace with a PR from the same head branch, found with
+`~/.claude/docs/pr-workspace-resolution.md` — which also gives the `-R <owner>/<repo>` every `gh`
+call below needs, since the workspace root is not a repo — plus the PRs a cross-repo table in the
+body names. Explain them together, as one change.
 
 ## Step 2 — Gather (cheaply)
 
 Per PR:
-- `gh pr view <n> --json title,body,state,baseRefName,headRefName,commits,files,url`;
-- `gh pr diff <n>`;
+- `gh pr view <n> -R <o/r> --json title,body,state,baseRefName,headRefName,commits,files,url`;
+- `gh pr diff <n> -R <o/r>`;
 - a linked issue or ticket named in the body (`gh issue view`, or the Jira/Confluence key), if any.
 
 For each changed function, config key, param, message field or route, read the **base branch's**

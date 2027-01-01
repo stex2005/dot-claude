@@ -43,7 +43,8 @@ command only resolves arguments.
    The script accepts the same synonyms. Pick the session:
    - a name → that session;
    - a PR (`1096`, `te#1096`, URL) → the session whose `refs:` hold that PR's head branch (resolve it with
-     `gh pr view`); none → say so and offer to set one up;
+     `gh pr view <pr> -R <o/r>`, the slug from `~/.claude/docs/pr-workspace-resolution.md`); none → say
+     so and offer to set one up;
    - nothing → if exactly one session exists, use it (for `quit`, confirm it by name first); if several,
      ask which.
 

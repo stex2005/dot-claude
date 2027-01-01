@@ -30,12 +30,14 @@ In order, the first that applies:
 3. The PR this conversation worked on or merged (e.g. via `/pr-merge`). Name it and confirm.
 4. Otherwise ask which PR. Never fall back to a sweep.
 
-Resolve it to its **head branch** and repo: `gh pr view <pr> --json number,headRefName,baseRefName,state,url`.
+Resolve it to its **head branch** and repo: `gh pr view <pr> -R <o/r> --json number,headRefName,baseRefName,state,url`
+(the slug from `~/.claude/docs/pr-workspace-resolution.md`; a URL carries its own repo).
 
 ## Step 2 — Build the work item
 
-- **Sibling PRs:** every repo in the workspace (`../*/.git`, or the workspace root's children) with a
-  PR from the same head branch (`gh pr list -R <o/r> --head <branch> --state all`), plus repos the
+- **Sibling PRs:** every repo in the workspace with a PR from the same head branch
+  (`gh pr list -R <o/r> --head <branch> --state all`), the repos and their `-R` slugs taken from
+  `~/.claude/docs/pr-workspace-resolution.md`, plus repos the
   PR bodies name outside the workspace (e.g. cloud-platform, with its worktree under `~/worktrees/`).
 - **Stacked parents/children:** a sibling whose base is this branch, or this PR's base being another
   PR's branch. Report them; they are separate work items and are not cleaned here.
@@ -56,7 +58,7 @@ this work item. Also look for what merging the PR left behind:
 
 | Artifact | How to find it |
 |---|---|
-| Temporary CI branches | same-named branches in dependency repos with no PR (`git ls-remote --heads origin <branch>`; `gh pr list --head <branch>` empty), made only so CI checks out the right dependency. Offer one only if it has no commits of its own: `git merge-base --is-ancestor <temp> origin/<base>` |
+| Temporary CI branches | same-named branches in dependency repos with no PR (`git ls-remote --heads origin <branch>`; `gh pr list -R <o/r> --head <branch>` empty), made only so CI checks out the right dependency. Offer one only if it has no commits of its own: `git merge-base --is-ancestor <temp> origin/<base>` |
 | Parent-companion test checkouts | detached worktrees of the parent PR's branches made to test against (e.g. under the scratchpad), whose parent has merged |
 | Other worktrees on the branch | `git worktree list --porcelain` in each repo, matched by branch, wherever they live (`src/.worktrees/<slug>/`, `~/worktrees/<repo>-<slug>`) |
 | Memory notes | the project memory note for this PR (`~/.claude/projects/*/memory/project_*.md` naming the PR or branch): never deleted, but offer to mark it merged and cleaned up |

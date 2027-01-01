@@ -11,8 +11,9 @@ directory that these steps can find is not a question worth asking.
 The directory whose children hold the repos — `<root>/*/.git`. Normally `~/ros_ws/src`.
 
 - cwd is inside a repo or a worktree: `git rev-parse --show-toplevel`, then walk up until `*/.git`
-  matches. A main checkout is `<root>/<repo>`, a worktree is `<root>/.worktrees/<name>/<repo>`, so
-  that is one or two levels up.
+  matches. A main checkout is `<root>/<repo>`. A worktree is `<root>/.worktrees/<name>/<repo>` when
+  the session holds several repos, and `<root>/.worktrees/<name>` when it holds one — both layouts
+  are in use, so the root is one to three levels up.
 - cwd is not in a repo: walk up from cwd until `*/.git` matches.
 
 ## 2. The repos
@@ -27,9 +28,9 @@ workspace as cwd.
 ## 3. The branch, and the checkout that holds it
 
 `git -C <repo> worktree list` lists every checkout of that repo with the branch it has out: the main
-one at `<root>/<repo>` plus one row per `<root>/.worktrees/<name>/<repo>`. That is where a branch
-actually lives — the main checkouts are usually on `develop`, and the feature branch is in a
-worktree.
+one at `<root>/<repo>` plus one row per worktree under `<root>/.worktrees/`, as an absolute path, so
+it doesn't matter which of the two layouts a worktree uses. That is where a branch actually lives —
+the main checkouts are usually on `develop`, and the feature branch is in a worktree.
 
 ```bash
 git -C unloading_robot_hal worktree list
@@ -76,8 +77,10 @@ gh pr list -R contoroinc/unloading_robot_hal --head "<branch>" --state all \
   --json number,state,isDraft,url,title,body,baseRefName
 ```
 
-Every repo here shares one owner, so read the remote once and build the rest of the slugs from the
-directory names. `gh pr view`, `gh pr diff`, `gh pr ready` and `gh api` all take the same `-R`.
+Read the remote of **every** repo — they don't all share an owner. Nine are `contoroinc/<repo>`,
+but `unloading_robot_grasp_policy` is `stex2005/unloading_robot_grasp_policy`, so a slug built from
+the directory name resolves to a repository that doesn't exist (`GraphQL: Could not resolve to a
+Repository`). `gh pr view`, `gh pr diff`, `gh pr ready` and `gh api` all take the same `-R`.
 
 A repo that has the branch but no PR has no CI either, which is worth reporting. A repo with no row
 for the branch is simply not part of this change.

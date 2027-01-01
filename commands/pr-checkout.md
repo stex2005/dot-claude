@@ -17,9 +17,9 @@ worktree, not `/pr-sim`) so they can run it in their own debugger/stack.
 
 ## Steps
 
-1. **Branch.** From the argument (PR number/URL → `gh pr view --json headRefName,baseRefName`), else the
+1. **Branch.** From the argument (PR number/URL → `gh pr view <pr> -R <o/r> --json headRefName,baseRefName`; a URL carries its own repo), else the
    current branch's PR, else the branch the conversation is working on. Ambiguous → ask.
-2. **Repos.** `git fetch origin` in every repo of `~/ros_ws/src/*/.git`; pick those whose `origin` has the
+2. **Repos.** `git fetch origin` in every repo of the workspace root (`~/.claude/docs/pr-workspace-resolution.md`); pick those whose `origin` has the
    branch. Optionally `--others <base>`: put the remaining product repos (msgs, common, task_executor,
    debugger) on `origin/<base>` too.
 3. **Pre-checks per repo** — report all of them before changing anything:

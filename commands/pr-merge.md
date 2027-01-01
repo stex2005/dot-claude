@@ -26,8 +26,8 @@ merging those. For "what's left before this can merge" without merging, `/pr-nex
 
 1. Branch = the argument's head branch, else the current branch. On a protected branch (`develop`,
    `main`, `master`, `release-candidate/*`, `feature/*` trunks) or detached HEAD, ask which PR.
-2. Siblings: every repo in the workspace (`../*/.git`, plus worktree roots such as
-   `src/.worktrees/<name>/*`) with a local or `origin/` branch of the same name, plus repos outside
+2. Siblings: every repo in the workspace with a local or `origin/` branch of the same name — repos,
+   worktrees and `-R` slugs from `~/.claude/docs/pr-workspace-resolution.md` — plus repos outside
    the workspace named in the PR bodies (e.g. cloud-platform). Per repo:
    `gh pr list -R <owner/repo> --head <branch> --state all --json number,state,isDraft,baseRefName,headRefOid,url,body`.
 3. A sibling branch with commits but no PR has no CI and can't merge: report it as a blocker.

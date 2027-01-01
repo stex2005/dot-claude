@@ -39,7 +39,7 @@ Go through these in order; each failed check becomes a step.
 | 4 | CI | `statusCheckRollup` — failing check names + link | fix the named check |
 | 5 | Unresolved review threads / changes requested | graphql `reviewThreads { isResolved }`, `reviewDecision` | `/pr-reply <N>` |
 | 6 | Quality pass not done | nothing in `gh`/`git` shows it — see **Quality pass** below | the first command of the ladder that's still left |
-| 7 | Draft | `isDraft` | mark ready (`gh pr ready`) — only when 1–6 are clear |
+| 7 | Draft | `isDraft` | mark ready (`gh pr ready <N> -R <o/r>`) — only when 1–6 are clear |
 | 8 | No reviewers | `reviewRequests` empty and no reviews | request review |
 | 9 | PR body stale | title/summary vs the commits since the body was written | update the body |
 | 10 | Cross-repo links | sibling PRs on the same branch mention each other | add the cross-references |

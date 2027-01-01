@@ -34,8 +34,9 @@ selects. Nothing is removed for a branch that fails a hard block, whatever the u
 1. Current repo: a `--repo <path>` (or a bare argument that is a repo path or the name of a repo
    under `~`, e.g. `dot-claude` → `~/dot-claude`) wins: run every step there, `git -C <path>`, with
    no sibling scan. Else `git rev-parse --show-toplevel`. If none but the cwd's children are repos (a
-   workspace root such as `~/ros_ws/src`), treat them as the sibling set and anchor on the repo(s)
-   holding the named branch. Otherwise tell the user and stop.
+   workspace root such as `~/ros_ws/src`), take the sibling set, the worktrees and the `-R` slugs from
+   `~/.claude/docs/pr-workspace-resolution.md` and anchor on the repo(s) holding the named branch.
+   Otherwise tell the user and stop.
 2. Anchor branch: an explicit `<branch>` wins, else `git branch --show-current`. Resolve an argument
    against local branches:
    - **Exact name** → use it. **No exact match** → a unique substring match, unique match ignoring the type prefix, or single
@@ -62,7 +63,7 @@ branch: `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`, else w
 protected set.
 
 ```bash
-gh pr list --head <branch> --state all --json number,state,mergedAt,url,baseRefName  # primary; sees squash/rebase merges
+gh pr list -R <o/r> --head <branch> --state all --json number,state,mergedAt,url,baseRefName  # primary; sees squash/rebase merges
 git branch --merged <default>                                                      # covers merges without a PR
 ```
 
@@ -94,7 +95,7 @@ Not `git log <default>..<branch>` — after a squash merge that flags everything
 head GitHub merged, taking the **most recent** merged PR if the branch was reused:
 
 ```bash
-gh pr list --head <branch> --state merged --json number,headRefOid,mergedAt \
+gh pr list -R <o/r> --head <branch> --state merged --json number,headRefOid,mergedAt \
   --jq 'sort_by(.mergedAt) | last'
 git log <headRefOid>..<branch> --oneline    # commits the merge did not include
 ```

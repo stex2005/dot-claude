@@ -8,7 +8,7 @@ argument-hint: <pr-number> [ask]
 
 Arguments: `$ARGUMENTS`. The PR is the argument that is not `ask` (a number, URL or branch). If `ask` is present (any position, case-insensitive), run in **ask mode** (see Interactive Triage).
 
-Pull the information about the PR using `gh pr view <pr> --comments` and `gh pr diff <pr>`.
+Pull the information about the PR using `gh pr view <pr> -R <o/r> --comments` and `gh pr diff <pr> -R <o/r>`.
 
 If no PR is named, use the one reviewed earlier in this conversation. If its head commits haven't changed, triage those findings instead of reviewing again. If none was, or the argument is a branch, resolve it with `~/.claude/docs/pr-workspace-resolution.md`: read it and follow its steps for the workspace root, the repos, the branch and each repo's PR. It works from `~/ros_ws/src`, which is not a git repo and where `gh` needs `-R <owner>/<repo>` — so don't ask for a branch name or a PR number before those steps have run.
 

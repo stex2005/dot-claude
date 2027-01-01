@@ -16,10 +16,12 @@ else's PR is `/pr-review-post`.)
 
 ## Steps
 
-1. **PR** = the argument, else the current branch's PR (`gh pr view --json number,url,headRefName`).
+1. **PR** = the argument, else the current branch's PR (`gh pr view -R <o/r> --json
+   number,url,headRefName`). When cwd isn't a repo, resolve the repo, the branch and the PR with
+   `~/.claude/docs/pr-workspace-resolution.md` — `gh` has no context at the workspace root.
    A comment id/URL narrows the run to that one comment.
 2. **Collect open feedback:** unresolved review threads (graphql `reviewThreads { isResolved, comments }`)
-   plus top-level comments (`gh pr view <N> --comments`). Skip resolved threads, bots, and your own
+   plus top-level comments (`gh pr view <N> -R <o/r> --comments`). Skip resolved threads, bots, and your own
    comments. Read the PR body and the code each comment points at.
 3. **For each comment, one at a time:**
    - Show it (author, file:line, text).

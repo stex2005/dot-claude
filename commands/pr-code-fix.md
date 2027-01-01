@@ -18,7 +18,7 @@ This is the whole review, not one axis of it: bugs, design, tests, operations, s
 
 ## The review
 
-1. Pull the PR with `gh pr view <pr> --comments` and `gh pr diff <pr>`, and the linked issue.
+1. Pull the PR with `gh pr view <pr> -R <o/r> --comments` and `gh pr diff <pr> -R <o/r>`, and the linked issue.
 2. **Reuse instead of reviewing again** when a `/pr-review` ran earlier in this conversation and the PR's head commits haven't changed. Take its findings as they stand, with the severities and resolutions agreed in its `ask` triage.
 3. Otherwise review the PR against the checklist in `~/.claude/commands/pr-review.md`: read that file and apply its Pre-Review Checklist and Code Review Checklist, its MUST / SHOULD / MAY severities and its rule on essential tests. The checklist has one source — don't keep a copy of it here.
 4. Drop or reword findings that decisions made since the review have changed.
