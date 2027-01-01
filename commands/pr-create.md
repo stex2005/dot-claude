@@ -84,7 +84,20 @@ For each participating repo:
    - **Summary**: 1-3 bullet points — what this PR does and why (scoped to this repo's changes in multi-repo mode).
    - **Changes**: brief list of key changes.
    - **Test plan**: how to verify.
-3. **Cross-repo PRs** (only in multi-repo mode when ≥2 repos participate): Append the table below at the **very bottom** of the PR body — after the template/summary/changes/test-plan, never in the middle. This keeps the reviewer-facing summary above the fold and the cross-links as a footer.
+3. **A diagram, only where it replaces a paragraph.** GitHub renders ```` ```mermaid ```` fences in a PR body. Add one when the change has one of these shapes *and* the body would otherwise need three or more sentences to describe it:
+   - **the order across nodes or repos changed** — a new service or action handshake, a different message order, a race closed → `sequenceDiagram`;
+   - **a state machine changed** — states or transitions added, removed or re-targeted → `stateDiagram-v2`;
+   - **a decision or fallback ladder changed** — planner fallbacks, grasp order, a gate with several exits → `flowchart`.
+
+   No diagram for a single-file fix, a default or threshold change, a rename, a test-only change, or a body that already fits in a few lines. Never draw the file list, the commit list or the repo layout: the diff shows those. Most PRs get none.
+
+   For the one you do add:
+   - read it out of the code, not out of the commit messages — the nodes and arrows are the calls, states and branches as they stand *after* the change;
+   - keep it under about 12 nodes, one direction (`flowchart LR` or `TD`). A diagram that needs scrolling in the PR view has replaced nothing;
+   - when the point is what changed, draw the after only and say in one line what it was before. Two diagrams side by side read as a puzzle;
+   - label arrows with the message, service or condition, never with "then";
+   - put it under Summary, above Changes.
+4. **Cross-repo PRs** (only in multi-repo mode when ≥2 repos participate): Append the table below at the **very bottom** of the PR body — after the template/summary/changes/test-plan, never in the middle. This keeps the reviewer-facing summary above the fold and the cross-links as a footer.
 
    Use `org/repo#number` format so GitHub auto-links. Determine the org from each repo's remote URL (`git remote get-url origin`).
 
@@ -102,8 +115,8 @@ For each participating repo:
 
    Bold the current repo's row. For PRs not yet created in this batch, use `(not created)` — they will be filled in during Step 8.
 
-4. Suggest a concise PR title (under 70 characters) following repo convention (`feat:`, `fix:`, `refactor:`, etc.). In multi-repo mode, titles can be consistent across repos but scoped to each repo's changes.
-5. Present all titles and descriptions to the user for review. Wait for confirmation before proceeding.
+5. Suggest a concise PR title (under 70 characters) following repo convention (`feat:`, `fix:`, `refactor:`, etc.). In multi-repo mode, titles can be consistent across repos but scoped to each repo's changes.
+6. Present all titles and descriptions to the user for review. Wait for confirmation before proceeding.
 
 ### Step 7: Create the PR(s)
 
